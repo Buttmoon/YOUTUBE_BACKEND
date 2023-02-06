@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
 urlpatterns = [
-    path('get_video_data_for_search/', views.get_video_data_for_search),
-    path('update_video_data/', views.update_video_data),
-    path('get_views/', views.get_views)
+    path('get_videos/', views.get_videos),
+    path('set_data_video_threads/', views.set_data_video_threads),
+    path('increase_video_current_views/', views.increase_video_current_views),
+    path('check_view_goal_achieved/', views.check_view_goal_achieved)
 ]
+

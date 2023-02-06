@@ -1,33 +1,40 @@
+import datetime
+
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
 class Machine(models.Model):
-    ip_address = models.GenericIPAddressField(
+    ip_address = models.CharField(
         primary_key=True,
-        unique=True
+        unique=True,
+        max_length=12
     )
-    port = models.IntegerField()
+    port = models.IntegerField(
+        null=True,
+        blank=True
+    )
     is_active = models.BooleanField(
         default=True
     )
     created_at = models.DateTimeField(
         default=timezone.now
     )
-    video_in_use = models.ForeignKey(
-        'VideoData',
-        blank=True,
-        null=True,
-        on_delete=models.PROTECT
+    is_full = models.BooleanField(
+        default=False
     )
-    threads = models.IntegerField(
+    max_threads = models.IntegerField(
         blank=True,
         null=True
     )
+    pay_date = models.DateField(
+        null=True,
+        blank=True
+    )
 
     def __str__(self):
-        return f'{self.ip}:{self.port}'
+        return f'{self.ip_address}'
 
 
 class Proxy(models.Model):
@@ -53,30 +60,48 @@ class Proxy(models.Model):
         blank=True,
         null=True
     )
-    machine = models.ForeignKey(
+    linked_to_machine = models.ForeignKey(
         Machine,
         blank=True,
         null=True,
         on_delete=models.PROTECT
     )
     max_in_use = models.IntegerField()
-    in_use = models.IntegerField()
+    in_use = models.IntegerField(
+        blank=True,
+        null=True
+    )
     country = models.CharField(
         max_length=200
     )
+    is_linked = models.BooleanField(
+        default=False
+    )
+    ip_address = models.CharField(
+        max_length=20
+    )
+    login = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+    password = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
     def __str__(self):
-        return f'{self.proxy_type} {self.ip}:{self.port}'
+        return f'{self.proxy_type} {self.ip}'
 
 
 class VideoData(models.Model):
     class StatusModel(models.TextChoices):
         NEW = 'NEW', _('Новая')
         IN_PROGRES = 'IN_PROGRES', _('В роботе')
-        PAUSE = 'PAUSE', _('На паузе')
         END = 'END', _('Закончена')
 
-    title = models.CharField(
+    video_title = models.CharField(
         max_length=100
     )
     video_url = models.CharField(
@@ -93,18 +118,97 @@ class VideoData(models.Model):
     )
     views = models.IntegerField()
     current_view = models.IntegerField(
-        blank=True,
-        null=True
+        default=0
     )
     threads = models.IntegerField()
     active_super_mode = models.BooleanField(
         default=False
+    )
+    bot_status = models.TextField(
+        blank=True,
+        null=True
     )
     status = models.CharField(
         choices=StatusModel.choices,
         default=StatusModel.NEW,
         max_length=20
     )
+    search_by_filter = models.BooleanField(
+        default=True
+    )
+    created_at = models.DateField(
+        default=datetime.datetime.today
+    )
 
     def __str__(self):
-        return self.title
+        return self.video_title
+
+
+class InWork(models.Model):
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True
+    )
+    video = models.ForeignKey(
+        VideoData,
+        on_delete=models.CASCADE
+    )
+    thread_number = models.IntegerField()
+    proxy = models.ForeignKey(
+        Proxy,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True
+    )
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    # def __str__(self):
+    #     return self.video
+
+
+class Cookies(models.Model):
+    data = models.TextField()
+    in_use = models.BooleanField(
+        default=False
+    )
+
+
+class MachineStatus(models.Model):
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE
+    )
+    cpu = models.FloatField(
+        blank=True,
+        null=True
+    )
+    ram = models.FloatField(
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return self.machine
+
+
+class ErrorsFromBrowserAutomationStudio(models.Model):
+    machine = models.ForeignKey(
+        Machine,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE
+    )
+    video = models.ForeignKey(
+        VideoData,
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE
+    )
+    text = models.TextField()
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
