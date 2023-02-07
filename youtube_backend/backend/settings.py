@@ -27,7 +27,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 CSRF_TRUSTED_ORIGINS = ['https://oldi.dev',
-                        'http://oldi.dev', 'https://*.127.0.0.1', 'http://*.127.0.0.1']
+                        'http://oldi.dev', 'https://127.0.0.1', 'http://127.0.0.1']
 
 
 # Application definition
