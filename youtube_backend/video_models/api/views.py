@@ -1,11 +1,12 @@
+from django.db.models import Q
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .serializers import VideoDataSerializer
-from ..models import VideoData, InWork
+from .serializers import VideoDataSerializer, InWorkSerializer, GetRequestVideoDataSerializer
+from ..models import VideoData, InWork, Machine
 
-
+# server part
 @api_view(['GET'])
 def get_videos(request):
     print('Take video data')
@@ -57,3 +58,66 @@ def check_view_goal_achieved(request):
         return Response({"result": True}, status=status.HTTP_200_OK)
     else:
         return Response({"result": False}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def get_updated_videos(request):
+    video = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'))
+    serializer = VideoDataSerializer(video, many=True)
+
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def bas_after_update(request):
+    return Response(status=status.HTTP_200_OK)
+
+
+# client part
+@api_view(['GET'])
+def get_all_video(request):
+    all_video = VideoData.objects.all()
+    serializer = GetRequestVideoDataSerializer(all_video, many=True)
+    return Response({"result": serializer.data}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def stop_video(request):
+    try:
+        video = VideoData.objects.get(pk=request.data['video_id'])
+    except:
+        return Response({"result": False, "Error": "No such video"}, status=status.HTTP_400_BAD_REQUEST)
+    setattr(video, 'status', 'ON_STOP')
+    video.save()
+    InWork.objects.filter(video=video.pk).delete()
+
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def update_video(request):
+    video = VideoData.objects.get(pk=request.data['video_id'])
+    setattr(video, 'tag_for_search', request.data['main_tag'])
+    setattr(video, 'tags_array', request.data['tags_array'])
+    setattr(video, 'threads', request.data['threads'])
+    setattr(video, 'status', 'UPDATED')
+    setattr(video, 'comment', request.data['comment'])
+    video.save()
+    
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def add_video(request):
+    new_video = request.data
+    VideoData.objects.create(
+        video_title=new_video['video_title'],
+        video_url=new_video['video_url'],
+        tag_for_search=new_video['main_tag'],
+        tags_array=new_video['tags_array'],
+        views=new_video['views'],
+        threads=new_video['threads'],
+        comment=new_video['comment']
+    )
+    return Response({"result": True}, status=status.HTTP_200_OK)
+

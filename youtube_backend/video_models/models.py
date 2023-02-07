@@ -77,7 +77,7 @@ class Proxy(models.Model):
     is_linked = models.BooleanField(
         default=False
     )
-    ip_address = models.CharField(
+    socket = models.CharField(
         max_length=20
     )
     login = models.CharField(
@@ -92,7 +92,7 @@ class Proxy(models.Model):
     )
 
     def __str__(self):
-        return f'{self.proxy_type} {self.ip}'
+        return f'{self.proxy_type} {self.socket}'
 
 
 class VideoData(models.Model):
@@ -100,6 +100,8 @@ class VideoData(models.Model):
         NEW = 'NEW', _('Новая')
         IN_PROGRES = 'IN_PROGRES', _('В роботе')
         END = 'END', _('Закончена')
+        UPDATED = 'UPDATED', _('Обновлен')
+        ON_STOP = 'ON_STOP', _('Остановлен пользователем')
 
     video_title = models.CharField(
         max_length=100
@@ -139,6 +141,10 @@ class VideoData(models.Model):
     created_at = models.DateField(
         default=datetime.datetime.today
     )
+    comment = models.TextField(
+        null=True,
+        blank=True
+    )
 
     def __str__(self):
         return self.video_title
@@ -153,7 +159,8 @@ class InWork(models.Model):
     )
     video = models.ForeignKey(
         VideoData,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        related_name='video_at_work'
     )
     thread_number = models.IntegerField()
     proxy = models.ForeignKey(
@@ -174,6 +181,12 @@ class Cookies(models.Model):
     data = models.TextField()
     in_use = models.BooleanField(
         default=False
+    )
+    in_work = models.ForeignKey(
+        InWork,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT
     )
 
 
