@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    container_name: postgres
+    image: postgres:15
+    environment:
+      PORT: 5432
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: youtube_user
+      POSTGRES_DB: "youtube_db"
+      POSTGRES_PASSWORD: "Xz54%y9J5zkNcnE@XPy5ly"
+      POSTGRES_PORT: 5432
+      PRIVATE_KEY: "xX988lOggl0I1ifG"
+      PG_DATA: /var/lib/postgres/data
+    volumes:
+      - "pgdata:/var/lib/postgres/data"
+    restart: unless-stopped
+
+  dev:
+    container_name: youtube
+    image: youtube:1.0.0
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    command: bash -c "python manage.py makemigrations && python manage.py migrate  && python manage.py runserver 0.0.0.0:9080"
+    restart: unless-stopped
+    environment:
+      SERVER: 1
+    ports:
+      - "30980:9080/tcp"
+    depends_on:
+      - postgres
+volumes:
+  pgdata:
