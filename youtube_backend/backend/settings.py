@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -105,19 +105,30 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'youtube_db',
-        'USER': 'youtube_user',
-        'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
-        # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
-        'HOST': 'localhost',
-        'PORT': '5432'
+if os.getenv["SERVER"]:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'youtube_db',
+            'USER': 'youtube_user',
+            'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
+            # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
+            'HOST': 'postgre',
+            'PORT': '5432'
+        }
     }
-}
-
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'youtube_db',
+            'USER': 'youtube_user',
+            'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
+            # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
+            'HOST': 'localhost',
+            'PORT': '5432'
+        }
+    }
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
