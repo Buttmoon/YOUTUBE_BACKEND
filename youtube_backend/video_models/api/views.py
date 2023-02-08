@@ -17,8 +17,14 @@ def get_videos(request):
 
 
 @api_view(['POST'])
-def set_data_video_threads(request):
-    print(request.data['data'])
+def set_updated_video_data(request):
+
+    for data in request.data['data']:
+        try:
+            InWork.objects.filter(pk=data.split(':')[0]).delete()
+        except:
+            print('Already deleted')
+
     for data in request.data['data']:
         video_array = {
             'id': data.split(':')[0],
@@ -38,7 +44,32 @@ def set_data_video_threads(request):
             video=video,
             thread_number=int(video_array['thread_number'])
         )
-    return Response(request.data, status=status.HTTP_200_OK)
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def set_data_video_threads(request):
+    for data in request.data['data']:
+        video_array = {
+            'id': data.split(':')[0],
+            'video_title': data.split(':')[1],
+            'video_url': data.split(':')[2] + data.split(':')[3],
+            'main_tag': data.split(':')[4],
+            'tags_array': data.split(':')[5],
+            'views': data.split(':')[6],
+            'current_view': data.split(':')[7],
+            'search_by_filter': data.split(':')[8],
+            'thread_number': data.split(':')[9]
+        }
+        video = VideoData.objects.get(pk=int(video_array['id']))
+        setattr(video, 'status', 'IN_PROGRES')
+        video.save()
+        InWork.objects.create(
+            video=video,
+            thread_number=int(video_array['thread_number'])
+        )
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
 
 
 @api_view(['POST'])

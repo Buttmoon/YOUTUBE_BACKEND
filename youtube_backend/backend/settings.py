@@ -113,7 +113,7 @@ DATABASES = {
         'USER': 'youtube_user',
         'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
         # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
-        'HOST': 'postgres',
+        'HOST': 'localhost',
         'PORT': '5432'
     }
 }

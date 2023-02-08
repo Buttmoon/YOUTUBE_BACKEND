@@ -9,6 +9,7 @@ urlpatterns = [
     path('stop_video/', views.stop_video),
     path('update_video/', views.update_video),
     path('get_updated_videos/', views.get_updated_videos),
-    path('add_video/', views.add_video)
+    path('add_video/', views.add_video),
+    path('set_updated_video_data/', views.set_updated_video_data)
 ]
 
