@@ -105,7 +105,8 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-if os.getenv["SERVER"]:
+
+if os.environ["SERVER"]:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
