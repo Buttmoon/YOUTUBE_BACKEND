@@ -24,7 +24,7 @@ def set_updated_video_data(request):
             InWork.objects.filter(pk=data.split(':')[0]).delete()
         except:
             print('Already deleted')
-
+    print("here")
     for data in request.data['data']:
         video_array = {
             'id': data.split(':')[0],
