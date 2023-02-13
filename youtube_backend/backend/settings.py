@@ -105,20 +105,20 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
-if os.environ["SERVER"]:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': 'youtube_db',
-            'USER': 'youtube_user',
-            'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
-            # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
-            'HOST': 'postgres',
-            'PORT': '5432'
+try:
+    if os.environ["SERVER"]:
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': 'youtube_db',
+                'USER': 'youtube_user',
+                'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
+                # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
+                'HOST': 'postgres',
+                'PORT': '5432'
+            }
         }
-    }
-else:
+except:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',

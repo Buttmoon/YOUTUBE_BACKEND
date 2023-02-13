@@ -4,7 +4,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from .serializers import VideoDataSerializer, InWorkSerializer, GetRequestVideoDataSerializer
-from ..models import VideoData, InWork, Machine
+from ..models import VideoData, InWork, Machine, Proxy
+
 
 # server part
 @api_view(['GET'])
@@ -21,11 +22,11 @@ def set_updated_video_data(request):
 
     for data in request.data['data']:
         try:
-            InWork.objects.filter(pk=data.split(':')[0]).delete()
+            InWork.objects.filter(video=data.split(':')[0]).delete()
         except:
             print('Already deleted')
-    print("here")
     for data in request.data['data']:
+        print(data)
         video_array = {
             'id': data.split(':')[0],
             'video_title': data.split(':')[1],
@@ -38,9 +39,13 @@ def set_updated_video_data(request):
             'thread_number': data.split(':')[9]
         }
         video = VideoData.objects.get(pk=int(video_array['id']))
+        machine = Machine.objects.filter(is_active=True).first()
+        proxy = Proxy.objects.filter(is_active=True).first()
         setattr(video, 'status', 'IN_PROGRES')
         video.save()
         InWork.objects.create(
+            machine=machine,
+            proxy=proxy,
             video=video,
             thread_number=int(video_array['thread_number'])
         )
@@ -49,7 +54,14 @@ def set_updated_video_data(request):
 
 @api_view(['POST'])
 def set_data_video_threads(request):
+
     for data in request.data['data']:
+        print(data.split(':')[0] , type(data.split(':')[0]))
+        check_if_videp_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])))
+        if len(check_if_videp_ex) > 0:
+            continue
+        if data.split(':')[0] == '0':
+            continue
         video_array = {
             'id': data.split(':')[0],
             'video_title': data.split(':')[1],
@@ -61,11 +73,16 @@ def set_data_video_threads(request):
             'search_by_filter': data.split(':')[8],
             'thread_number': data.split(':')[9]
         }
+        print(video_array)
         video = VideoData.objects.get(pk=int(video_array['id']))
         setattr(video, 'status', 'IN_PROGRES')
+        machine = Machine.objects.filter(is_active=True).first()
+        proxy = Proxy.objects.filter(is_active=True).first()
         video.save()
         InWork.objects.create(
+            machine=machine,
             video=video,
+            proxy=proxy,
             thread_number=int(video_array['thread_number'])
         )
     return Response({"result": True}, status=status.HTTP_200_OK)
