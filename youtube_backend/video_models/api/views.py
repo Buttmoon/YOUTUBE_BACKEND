@@ -10,7 +10,7 @@ from ..models import VideoData, InWork, Machine, Proxy
 # server part
 @api_view(['GET'])
 def get_videos(request):
-    print('Take video data')
+
     queryset = VideoData.objects.filter(status='NEW')
     serializer = VideoDataSerializer(queryset, many=True)
     print(serializer.data)
@@ -56,7 +56,7 @@ def set_updated_video_data(request):
 def set_data_video_threads(request):
 
     for data in request.data['data']:
-        print(data.split(':')[0] , type(data.split(':')[0]))
+        print(data.split(':')[0], type(data.split(':')[0]))
         check_if_videp_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])))
         if len(check_if_videp_ex) > 0:
             continue
@@ -158,14 +158,26 @@ def update_video(request):
 @api_view(['POST'])
 def add_video(request):
     new_video = request.data
-    VideoData.objects.create(
-        video_title=new_video['video_title'],
-        video_url=new_video['video_url'],
-        tag_for_search=new_video['main_tag'],
-        tags_array=new_video['tags_array'],
-        views=new_video['views'],
-        threads=new_video['threads'],
-        comment=new_video['comment']
-    )
+    print(new_video['threads'])
+    machine = Machine.objects.filter(is_full=False, is_active=True).order_by('in_use')
+    for item in machine:
+        if new_video['threads'] < item.max_threads and item.in_use + new_video['threads'] <= item.max_threads:
+            print('easy suation',str(item.max_threads), str(item.in_use))
+            continue
+        if new_video['threads'] == item.max_threads:
+            if new_video['threads'] + item.in_use <= item.max_threads:
+                print('ok')
+                continue
+            print('little harder', str(item.max_threads), str(item.in_use))
+
+    # VideoData.objects.create(
+    #     video_title=new_video['video_title'],
+    #     video_url=new_video['video_url'],
+    #     tag_for_search=new_video['main_tag'],
+    #     tags_array=new_video['tags_array'],
+    #     views=new_video['views'],
+    #     threads=new_video['threads'],
+    #     comment=new_video['comment']
+    # )
     return Response({"result": True}, status=status.HTTP_200_OK)
 

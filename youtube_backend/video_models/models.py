@@ -28,6 +28,9 @@ class Machine(models.Model):
         blank=True,
         null=True
     )
+    in_use = models.IntegerField(
+        default=0
+    )
     pay_date = models.DateField(
         null=True,
         blank=True
@@ -173,9 +176,6 @@ class InWork(models.Model):
         default=timezone.now
     )
 
-    # def __str__(self):
-    #     return self.video
-
 
 class Cookies(models.Model):
     data = models.TextField()
@@ -224,4 +224,15 @@ class ErrorsFromBrowserAutomationStudio(models.Model):
     text = models.TextField()
     created_at = models.DateTimeField(
         default=timezone.now
+    )
+
+
+class VideoToMachine(models.Model):
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE
+    )
+    video = models.ForeignKey(
+        VideoData,
+        on_delete=models.CASCADE
     )
