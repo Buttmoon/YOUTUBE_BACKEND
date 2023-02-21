@@ -162,22 +162,31 @@ def add_video(request):
     machine = Machine.objects.filter(is_full=False, is_active=True).order_by('in_use')
     for item in machine:
         if new_video['threads'] < item.max_threads and item.in_use + new_video['threads'] <= item.max_threads:
-            print('easy suation',str(item.max_threads), str(item.in_use))
-            continue
-        if new_video['threads'] == item.max_threads:
-            if new_video['threads'] + item.in_use <= item.max_threads:
-                print('ok')
-                continue
-            print('little harder', str(item.max_threads), str(item.in_use))
+            VideoData.objects.create(
+            video_title=new_video['video_title'],
+            video_url=new_video['video_url'],
+            tag_for_search=new_video['main_tag'],
+            tags_array=new_video['tags_array'],
+            views=new_video['views'],
+            threads=new_video['threads'],
+            comment=new_video['comment']
+            )
+            max_threads = item.max_threads
+            if item.max_threads-1 == item.in_use + new_video['threads']:
+                is_full = True
+            else:
+                is_full = False
+            Machine.objects.filter(pk=item.pk).update(
+                in_use=item.in_use + new_video['threads'],
+                is_full=is_full
+            )
+            
+            
+        return Response({"result": True}, status=status.HTTP_200_OK)
+    
+    return Response({"result": False, "msg": "Not enough free threads" })
+        
 
-    # VideoData.objects.create(
-    #     video_title=new_video['video_title'],
-    #     video_url=new_video['video_url'],
-    #     tag_for_search=new_video['main_tag'],
-    #     tags_array=new_video['tags_array'],
-    #     views=new_video['views'],
-    #     threads=new_video['threads'],
-    #     comment=new_video['comment']
-    # )
-    return Response({"result": True}, status=status.HTTP_200_OK)
+    
+    
 
