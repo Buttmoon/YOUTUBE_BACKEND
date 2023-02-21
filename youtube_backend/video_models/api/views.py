@@ -8,13 +8,14 @@ from ..models import VideoData, InWork, Machine, Proxy
 
 
 # server part
-@api_view(['GET'])
+@api_view(['POST'])
 def get_videos(request):
-
+    machine_id = request.data['id']
+    print(machine_id)
     queryset = VideoData.objects.filter(status='NEW')
     serializer = VideoDataSerializer(queryset, many=True)
     print(serializer.data)
-    return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response(status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
@@ -163,13 +164,13 @@ def add_video(request):
     for item in machine:
         if new_video['threads'] < item.max_threads and item.in_use + new_video['threads'] <= item.max_threads:
             VideoData.objects.create(
-            video_title=new_video['video_title'],
-            video_url=new_video['video_url'],
-            tag_for_search=new_video['main_tag'],
-            tags_array=new_video['tags_array'],
-            views=new_video['views'],
-            threads=new_video['threads'],
-            comment=new_video['comment']
+                video_title=new_video['video_title'],
+                video_url=new_video['video_url'],
+                tag_for_search=new_video['main_tag'],
+                tags_array=new_video['tags_array'],
+                views=new_video['views'],
+                threads=new_video['threads'],
+                comment=new_video['comment']
             )
             max_threads = item.max_threads
             if item.max_threads-1 == item.in_use + new_video['threads']:
@@ -180,7 +181,6 @@ def add_video(request):
                 in_use=item.in_use + new_video['threads'],
                 is_full=is_full
             )
-            
             
         return Response({"result": True}, status=status.HTTP_200_OK)
     

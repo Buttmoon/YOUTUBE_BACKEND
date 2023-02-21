@@ -9,7 +9,7 @@ class Machine(models.Model):
     ip_address = models.CharField(
         primary_key=True,
         unique=True,
-        max_length=12
+        max_length=17
     )
     port = models.IntegerField(
         null=True,
