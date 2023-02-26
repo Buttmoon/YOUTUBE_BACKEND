@@ -12,7 +12,7 @@ from ..models import VideoData, InWork, Machine, Proxy
 def get_videos(request):
     machine_id = request.data['id']
     print(machine_id)
-    queryset = VideoData.objects.filter(status='NEW')
+    queryset = VideoData.objects.filter(status='NEW', machine=machine_id)
     serializer = VideoDataSerializer(queryset, many=True)
     print(serializer.data)
     return Response(status=status.HTTP_200_OK)
@@ -170,7 +170,8 @@ def add_video(request):
                 tags_array=new_video['tags_array'],
                 views=new_video['views'],
                 threads=new_video['threads'],
-                comment=new_video['comment']
+                comment=new_video['comment'],
+                machine=item.pk
             )
             max_threads = item.max_threads
             if item.max_threads-1 == item.in_use + new_video['threads']:

@@ -106,6 +106,13 @@ class VideoData(models.Model):
         UPDATED = 'UPDATED', _('Обновлен')
         ON_STOP = 'ON_STOP', _('Остановлен пользователем')
 
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name='machine_for_video'
+    )
     video_title = models.CharField(
         max_length=100
     )
