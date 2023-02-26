@@ -81,7 +81,7 @@ def set_data_video_threads(request):
         proxy = Proxy.objects.filter(is_active=True).first()
         video.save()
         InWork.objects.create(
-            machine=machine,
+            machine=video.machine,
             video=video,
             proxy=proxy,
             thread_number=int(video_array['thread_number'])
