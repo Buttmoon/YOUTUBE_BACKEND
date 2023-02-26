@@ -77,7 +77,7 @@ def set_data_video_threads(request):
         print(video_array)
         video = VideoData.objects.get(pk=int(video_array['id']))
         setattr(video, 'status', 'IN_PROGRES')
-        machine = Machine.objects.filter(is_active=True).first()
+        machine = Machine.objects.get(pk=video.machine)
         proxy = Proxy.objects.filter(is_active=True).first()
         video.save()
         InWork.objects.create(
