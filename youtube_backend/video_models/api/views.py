@@ -59,8 +59,9 @@ def set_data_video_threads(request):
 
     for data in request.data['data']:
         print(data.split(':')[0], type(data.split(':')[0]))
-        check_if_videp_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])))
-        if len(check_if_videp_ex) > 0:
+        check_if_video_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0]),
+                                                                              thread_number=int(data.split(':')[9])))
+        if len(check_if_video_ex) > 0:
             continue
         if data.split(':')[0] == '0':
             continue
