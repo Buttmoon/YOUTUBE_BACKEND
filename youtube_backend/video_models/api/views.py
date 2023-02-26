@@ -21,7 +21,6 @@ def get_videos(request):
 
 @api_view(['POST'])
 def set_updated_video_data(request):
-
     for data in request.data['data']:
         try:
             InWork.objects.filter(video=data.split(':')[0]).delete()
@@ -56,11 +55,10 @@ def set_updated_video_data(request):
 
 @api_view(['POST'])
 def set_data_video_threads(request):
-
     for data in request.data['data']:
         print(data.split(':')[0], type(data.split(':')[0]))
-        check_if_video_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0]),
-                                                                              thread_number=int(data.split(':')[9])))
+        check_if_video_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])),
+                                                  thread_number=int(data.split(':')[9]))
         if len(check_if_video_ex) > 0:
             continue
         if data.split(':')[0] == '0':
@@ -91,11 +89,10 @@ def set_data_video_threads(request):
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
-
 @api_view(['POST'])
 def increase_video_current_views(request):
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
-    setattr(video, 'current_view', video.current_view+1)
+    setattr(video, 'current_view', video.current_view + 1)
     video.save()
 
     return Response(status=status.HTTP_200_OK)
@@ -154,7 +151,7 @@ def update_video(request):
     setattr(video, 'status', 'UPDATED')
     setattr(video, 'comment', request.data['comment'])
     video.save()
-    
+
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -176,7 +173,7 @@ def add_video(request):
                 machine=item
             )
             max_threads = item.max_threads
-            if item.max_threads-1 == item.in_use + new_video['threads']:
+            if item.max_threads - 1 == item.in_use + new_video['threads']:
                 is_full = True
             else:
                 is_full = False
@@ -184,12 +181,7 @@ def add_video(request):
                 in_use=item.in_use + new_video['threads'],
                 is_full=is_full
             )
-            
+
         return Response({"result": True}, status=status.HTTP_200_OK)
-    
-    return Response({"result": False, "msg": "Not enough free threads" })
-        
 
-    
-    
-
+    return Response({"result": False, "msg": "Not enough free threads"})
