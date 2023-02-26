@@ -137,6 +137,11 @@ def stop_video(request):
         return Response({"result": False, "Error": "No such video"}, status=status.HTTP_400_BAD_REQUEST)
     setattr(video, 'status', 'ON_STOP')
     video.save()
+    machine = Machine.objects.get(pk=video.machine)
+    Machine.objects.filter(pk=video.machine).update(
+        in_use=machine.in_use-video.threads,
+        is_full=False
+    )
     InWork.objects.filter(video=video.pk).delete()
 
     return Response({"result": True}, status=status.HTTP_200_OK)
