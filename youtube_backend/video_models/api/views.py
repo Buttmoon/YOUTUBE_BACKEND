@@ -11,7 +11,7 @@ from ..models import VideoData, InWork, Machine, Proxy
 @api_view(['POST'])
 def get_videos(request):
     print(request.data)
-    machine_id = request.data['id']
+    machine_id = request.data
     print(machine_id)
     queryset = VideoData.objects.filter(status='NEW', machine=machine_id)
     serializer = VideoDataSerializer(queryset, many=True)
