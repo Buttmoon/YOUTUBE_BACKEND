@@ -40,7 +40,7 @@ def set_updated_video_data(request):
             'thread_number': data.split(':')[9]
         }
         video = VideoData.objects.get(pk=int(video_array['id']))
-        machine = Machine.objects.filter(is_active=True).first()
+        machine = Machine.objects.get(pk=video.machine)
         proxy = Proxy.objects.filter(is_active=True).first()
         setattr(video, 'status', 'IN_PROGRES')
         video.save()
