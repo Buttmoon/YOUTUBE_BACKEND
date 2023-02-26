@@ -171,7 +171,7 @@ def add_video(request):
                 views=new_video['views'],
                 threads=new_video['threads'],
                 comment=new_video['comment'],
-                machine=item.pk
+                machine=item
             )
             max_threads = item.max_threads
             if item.max_threads-1 == item.in_use + new_video['threads']:
