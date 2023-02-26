@@ -16,7 +16,7 @@ def get_videos(request):
     queryset = VideoData.objects.filter(status='NEW', machine=machine_id)
     serializer = VideoDataSerializer(queryset, many=True)
     print(serializer.data)
-    return Response(status=status.HTTP_200_OK)
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
