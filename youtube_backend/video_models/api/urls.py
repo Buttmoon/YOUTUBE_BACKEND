@@ -1,15 +1,18 @@
 from django.urls import path
-from . import views
+from . import views_user_api
+from . import views_bas_api
+
 urlpatterns = [
-    path('get_videos/', views.get_videos),
-    path('set_data_video_threads/', views.set_data_video_threads),
-    path('increase_video_current_views/', views.increase_video_current_views),
-    path('check_view_goal_achieved/', views.check_view_goal_achieved),
-    path('get_all_video/', views.get_all_video),
-    path('stop_video/', views.stop_video),
-    path('update_video/', views.update_video),
-    path('get_updated_videos/', views.get_updated_videos),
-    path('add_video/', views.add_video),
-    path('set_updated_video_data/', views.set_updated_video_data)
+    path('get_videos/', views_bas_api.get_videos),
+    path('set_data_video_threads/', views_bas_api.set_data_video_threads),
+    path('increase_video_current_views/', views_bas_api.increase_video_current_views),
+    path('check_view_goal_achieved/', views_bas_api.check_view_goal_achieved),
+    path('get_all_video/', views_user_api.get_all_video),
+    path('stop_video/', views_user_api.stop_video),
+    path('update_video/', views_user_api.update_video),
+    path('get_updated_videos/', views_bas_api.get_updated_videos),
+    path('add_video/', views_user_api.add_video),
+    path('set_updated_video_data/', views_bas_api.set_updated_video_data),
+    path('on_error/', views_bas_api.on_error)
 ]
 

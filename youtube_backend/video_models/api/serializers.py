@@ -1,9 +1,37 @@
+from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import VideoData, InWork, Machine, Proxy
+from ..models import VideoData, InWork, Machine, Proxy, ErrorsFromBrowserAutomationStudio
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
+    def create(self):
+        machine = Machine.objects.filter(is_full=False, is_active=True).order_by('in_use')
+        data = self.validated_data
+        for item in machine:
+            if data['threads'] < item.max_threads and item.in_use + data['threads'] <= item.max_threads:
+                VideoData.objects.create(
+                    video_title=data['video_title'],
+                    video_url=data['video_url'],
+                    tag_for_search=data['tag_for_search'],
+                    tags_array=data['tags_array'],
+                    views=data['views'],
+                    threads=data['threads'],
+                    comment=data['comment'],
+                    machine=item
+                )
+                if item.max_threads - 1 == item.in_use + data['threads']:
+                    is_full = True
+                else:
+                    is_full = False
+                Machine.objects.filter(pk=item.pk).update(
+                    in_use=item.in_use + data['threads'],
+                    is_full=is_full
+                )
+                return True
+
+        return False
+
     class Meta:
         model = VideoData
         fields = "__all__"
@@ -30,3 +58,62 @@ class GetRequestVideoDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = VideoData
         fields = '__all__'
+
+
+class ErrorsFromBrowserAutomationStudioSerializer(serializers.ModelSerializer):
+    def find_one(self):
+        data = self.validated_data
+        check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
+            machine=data['machine'],
+            video=data['video'],
+            error_type=data['error_type'],
+            error_text=data['error_text'],
+        ).first()
+        if check_error:
+            curr_count = check_error.number_of_errors
+            setattr(check_error, 'number_of_errors', curr_count + 1)
+            setattr(check_error, 'updated_at', timezone.now())
+            check_error.save()
+
+        else:
+            new_error = ErrorsFromBrowserAutomationStudio(
+                machine=data['machine'],
+                video=data['video'],
+                error_type=data['error_type'],
+                error_text=data['error_text']
+            )
+            new_error.save()
+            print(new_error.pk)
+
+        return True
+
+    class Meta:
+        model = ErrorsFromBrowserAutomationStudio
+        fields = '__all__'
+
+
+class ResultTrueForSwagger(serializers.Serializer):
+    result = serializers.BooleanField()
+
+
+class VideoIdSerializerSerializer(serializers.Serializer):
+    video_id = serializers.IntegerField()
+
+
+VIDEO_STATUS = (
+    ("NEW", "NEW"),
+    ("IN_PROCESSING", "IN_PROCESSING"),
+    ("IN_PROGRES", "IN_PROGRES"),
+    ("END", "END"),
+    ("UPDATED", "UPDATED"),
+    ("ON_STOP", "ON_STOP"),
+)
+
+
+class VideoOnUpdateSerializerSerializer(serializers.Serializer):
+    video_id = serializers.IntegerField()
+    main_tag = serializers.CharField()
+    tags_array = serializers.CharField()
+    threads = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=VIDEO_STATUS)
+    comment = serializers.CharField()

@@ -101,6 +101,7 @@ class Proxy(models.Model):
 class VideoData(models.Model):
     class StatusModel(models.TextChoices):
         NEW = 'NEW', _('Новая')
+        IN_PROCESSING = 'IN_PROCESSING', _('В обработке')
         IN_PROGRES = 'IN_PROGRES', _('В роботе')
         END = 'END', _('Закончена')
         UPDATED = 'UPDATED', _('Обновлен')
@@ -216,6 +217,15 @@ class MachineStatus(models.Model):
 
 
 class ErrorsFromBrowserAutomationStudio(models.Model):
+    class TypeBASError(models.TextChoices):
+        NOT_FOUND_ERROR = 'NOT_FOUND_ERROR', _('Не найдено')
+        FINGERPRINT_ERROR = 'FINGERPRINT_ERROR', _('Ошибка отпечатка браузера')
+        COOKIES_ERROR = 'COOKIES_ERROR', _('Ошибка связаная с куки')
+        PROXY_ERROR = 'PROXY_ERROR', _('Ошибка с прокси')
+        ON_LOAD_ERROR = 'ON_LOAD_ERROR', _('Ошибка загрузки страницы')
+        ON_INCREASE_ERROR = 'ON_INCREASE_ERROR', _('Ошибка увеличения колличества просмотров')
+        UNKNOWN_ERROR = 'UNKNOWN_ERROR', _('Неизвестная ошибка')
+
     machine = models.ForeignKey(
         Machine,
         null=True,
@@ -228,9 +238,20 @@ class ErrorsFromBrowserAutomationStudio(models.Model):
         null=True,
         on_delete=models.CASCADE
     )
-    text = models.TextField()
+    error_type = models.CharField(
+        max_length=255,
+        choices=TypeBASError.choices,
+        default=TypeBASError.UNKNOWN_ERROR
+    )
+    error_text = models.TextField()
     created_at = models.DateTimeField(
         default=timezone.now
+    )
+    updated_at = models.DateTimeField(
+        default=timezone.now
+    )
+    number_of_errors = models.IntegerField(
+        default=0
     )
 
 

@@ -13,7 +13,8 @@ class MachineAdmin(admin.ModelAdmin):
 
 @admin.register(VideoData)
 class VideoDataAdmin(admin.ModelAdmin):
-    list_display = ['video_title', 'views', 'current_view',
+    search_fields = ['video_title', 'video_url']
+    list_display = ['video_title', 'video_url', 'views', 'current_view',
                     'threads', 'status', 'created_at']
 
 
@@ -25,7 +26,8 @@ class ProxyAdmin(admin.ModelAdmin):
 
 @admin.register(InWork)
 class InWorkAdmin(admin.ModelAdmin):
-    list_display = ['machine', 'video', 'thread_number',]
+    search_fields = ['video__video_title', 'video__video_url']
+    list_display = ['machine', 'video', 'thread_number']
 
 
 @admin.register(Cookies)
@@ -40,4 +42,5 @@ class MachineStatusAdmin(admin.ModelAdmin):
 
 @admin.register(ErrorsFromBrowserAutomationStudio)
 class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
-    list_display = ['created_at', 'machine', 'video']
+    search_fields = ['video__video_title', 'video__video_url']
+    list_display = ['created_at', 'updated_at', 'machine', 'video', 'error_type', 'number_of_errors']
