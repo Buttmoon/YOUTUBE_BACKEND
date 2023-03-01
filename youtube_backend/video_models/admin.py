@@ -48,4 +48,4 @@ class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
 
 @admin.register(User)
 class UserModelAdmin(admin.ModelAdmin):
-    list_display = ['user_role']
+    list_display = ['username','email','user_role']
