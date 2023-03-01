@@ -13,7 +13,7 @@ from ..models import VideoData, InWork, Machine, Proxy
 # client part
 @extend_schema_view(
     get=extend_schema(
-        description='Остановить конкретное видео',
+        description='Получить все видео',
         responses=GetRequestVideoDataSerializer(many=True)
     ),
 )

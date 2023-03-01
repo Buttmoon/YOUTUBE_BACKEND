@@ -1,8 +1,85 @@
 import datetime
 
+from django.contrib.auth.base_user import BaseUserManager
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+
+class UserManager(BaseUserManager):
+    def create_user(self, email, username, password=None):
+        if not email:
+            raise ValueError('Users must have an email address')
+
+        user = self.model(
+            username=username,
+            password=password,
+        )
+
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_staffuser(self, email,  username, password):
+        user = self.create_user(
+            email=email,
+            username=username,
+            password=password,
+        )
+        user.staff = True
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, username, password):
+        """
+        Creates and saves a superuser with the given email and password.
+        """
+        user = self.create_user(
+            email=email,
+            username=username,
+            password=password,
+        )
+        user.is_superuser = True
+        user.staff = True
+        user.admin = True
+        user.save(using=self._db)
+        return user
+
+
+class User(AbstractUser):
+    class UserRole(models.TextChoices):
+        ADMIN = 'ADMIN', _('Администратор')
+        MANAGER = 'MANAGER', _('Менеджер')
+        PAYED_USER = 'PAYED_USER', _('Пользователь с подпиской')
+        FREE_USER = 'FREE_USER', _('Пользователь без подписки')
+
+    user_role = models.CharField(
+        max_length=30,
+        choices=UserRole.choices,
+        default=UserRole.FREE_USER
+    )
+    first_name = None
+    last_name = None
+    date_joined = None
+    staff = models.BooleanField(default=False)
+    admin = models.BooleanField(default=False)
+
+    objects = UserManager()
+
+    def has_perm(self, perm, obj=None):
+        return True
+
+    def has_module_perms(self, app_label):
+        return True
+
+    @property
+    def is_staff(self):
+        return self.staff
+
+    @property
+    def is_admin(self):
+        return self.admin
 
 
 class Machine(models.Model):
@@ -156,6 +233,13 @@ class VideoData(models.Model):
         null=True,
         blank=True
     )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name='video_by_user'
+    )
 
     def __str__(self):
         return self.video_title
@@ -236,7 +320,8 @@ class ErrorsFromBrowserAutomationStudio(models.Model):
         VideoData,
         blank=True,
         null=True,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        related_name='error_to_video'
     )
     error_type = models.CharField(
         max_length=255,

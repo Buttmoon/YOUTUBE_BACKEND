@@ -45,15 +45,22 @@ class CountOfViewsSerializer(serializers.ModelSerializer):
 
 class InWorkSerializer(serializers.ModelSerializer):
     machine = serializers.CharField(source='machine.ip_address')
-    proxy = serializers.CharField(source='proxy.socket')
+    proxy = serializers.CharField(source='proxy.socket', allow_null=True)
 
     class Meta:
         model = InWork
         fields = ["id", "machine", "proxy", "thread_number", "created_at"]
 
 
+class ErrorsFromBASSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ErrorsFromBrowserAutomationStudio
+        fields = ['error_type', 'error_text', 'number_of_errors', 'updated_at']
+
+
 class GetRequestVideoDataSerializer(serializers.ModelSerializer):
     video_at_work = InWorkSerializer(many=True, read_only=True)
+    error_to_video = ErrorsFromBASSerializer(many=True, read_only=True, allow_null=True)
 
     class Meta:
         model = VideoData

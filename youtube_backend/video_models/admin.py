@@ -1,6 +1,6 @@
 from django.contrib import admin
-from .models import Machine, VideoData, Proxy, InWork, Cookies, MachineStatus ,\
-                        ErrorsFromBrowserAutomationStudio
+from .models import Machine, VideoData, Proxy, InWork, Cookies, MachineStatus, \
+    ErrorsFromBrowserAutomationStudio, User
 
 
 # Register your models here.
@@ -44,3 +44,8 @@ class MachineStatusAdmin(admin.ModelAdmin):
 class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
     search_fields = ['video__video_title', 'video__video_url']
     list_display = ['created_at', 'updated_at', 'machine', 'video', 'error_type', 'number_of_errors']
+
+
+@admin.register(User)
+class UserModelAdmin(admin.ModelAdmin):
+    list_display = ['user_role']
