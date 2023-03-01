@@ -19,6 +19,7 @@ from ..models import VideoData, InWork, Machine, Proxy
 )
 @api_view(['GET'])
 def get_all_video(request):
+    print("all")
     all_video = VideoData.objects.all()
     serializer = GetRequestVideoDataSerializer(all_video, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
