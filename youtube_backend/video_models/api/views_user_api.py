@@ -4,10 +4,10 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .serializers import VideoDataSerializer, InWorkSerializer, GetRequestVideoDataSerializer, \
-    ErrorsFromBrowserAutomationStudioSerializer, ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
+from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
+    ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer
-from ..models import VideoData, InWork, Machine, Proxy
+from ..models import VideoData, InWork, Machine
 
 
 # client part
