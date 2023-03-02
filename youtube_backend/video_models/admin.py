@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Machine, VideoData, Proxy, InWork, Cookies, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, User
+    ErrorsFromBrowserAutomationStudio, User, BASFingerprint
 
 
 # Register your models here.
@@ -48,4 +48,11 @@ class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
 
 @admin.register(User)
 class UserModelAdmin(admin.ModelAdmin):
-    list_display = ['username','email','user_role']
+    list_display = ['username', 'email', 'user_role']
+
+
+@admin.register(BASFingerprint)
+class FingerprintAdmin(admin.ModelAdmin):
+    search_fields = ['machine']
+    list_filter = ['is_active']
+    list_display = ['machine', 'value', 'is_active']

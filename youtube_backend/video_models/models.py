@@ -1,4 +1,5 @@
 import datetime
+import uuid
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
@@ -111,6 +112,10 @@ class Machine(models.Model):
     pay_date = models.DateField(
         null=True,
         blank=True
+    )
+    machine_license = models.UUIDField(
+        default=uuid.uuid4,
+        editable=False
     )
 
     def __str__(self):
@@ -355,4 +360,21 @@ class VideoToMachine(models.Model):
     video = models.ForeignKey(
         VideoData,
         on_delete=models.CASCADE
+    )
+
+
+class BASFingerprint(models.Model):
+    pay_date = models.DateField()
+    is_active = models.BooleanField(
+        default=True
+    )
+    machine = models.ForeignKey(
+        Machine,
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE
+    )
+    value = models.TextField()
+    created_at = models.DateField(
+        default=datetime.datetime.now
     )

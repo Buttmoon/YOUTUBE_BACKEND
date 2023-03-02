@@ -1,3 +1,6 @@
+import calendar
+import datetime
+
 from django.db.models import Q
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status
@@ -6,7 +9,7 @@ from rest_framework.response import Response
 
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
-    VideoIdSerializerSerializer
+    VideoIdSerializerSerializer, MachineSerializer, AddMachineSerializer, BASFingerprintSerializer, IncreasePayDateSerializer
 from ..models import VideoData, InWork, Machine
 
 
@@ -89,3 +92,63 @@ def add_video(request):
         return Response({"result": True}, status=status.HTTP_200_OK)
 
     return Response({"result": False, "msg": "Not enough free threads"})
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Регистрация машины в системе',
+        request=MachineSerializer,
+        responses=AddMachineSerializer
+    ),
+)
+@api_view(['POST'])
+def add_machine(request):
+    serializer = MachineSerializer(data=request.data, many=False)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+
+    return Response({"result": True, "license": serializer.data['machine_license']}, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        description='Получить активные машины',
+        responses=MachineSerializer(many=True)
+    ),
+)
+@api_view(['GET'])
+def get_all_machine(request):
+    queryset = Machine.objects.filter(is_active=True)
+    serializer = MachineSerializer(data=queryset, many=True)
+    serializer.is_valid(raise_exception=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Регистрация машины в системе',
+        request=BASFingerprintSerializer,
+        responses=ResultTrueForSwagger
+    ),
+)
+@api_view(['POST'])
+def add_fingerprint(request):
+    serializer = BASFingerprintSerializer(data=request.data, many=False)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Машина или отпечаток оплачены на определенный срок',
+        request=IncreasePayDateSerializer,
+        responses=ResultTrueForSwagger
+    ),
+)
+@api_view(['POST'])
+def increase_pay_day(request):
+    serializer = IncreasePayDateSerializer(data=request.data, many=False)
+    serializer.is_valid(raise_exception=True)
+    serializer.update()
+    return Response({"result": True}, status=status.HTTP_200_OK)

@@ -1,7 +1,10 @@
+import calendar
+import datetime
+
 from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import VideoData, InWork, Machine, Proxy, ErrorsFromBrowserAutomationStudio
+from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
@@ -124,3 +127,54 @@ class VideoOnUpdateSerializerSerializer(serializers.Serializer):
     threads = serializers.IntegerField()
     status = serializers.ChoiceField(choices=VIDEO_STATUS)
     comment = serializers.CharField()
+
+
+class MachineSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Machine
+        fields = ['ip_address', 'pay_date']
+
+
+class AddMachineSerializer(serializers.Serializer):
+    result = serializers.BooleanField(
+        default=True
+    )
+    license = serializers.UUIDField()
+
+
+class BASFingerprintSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BASFingerprint
+        fields = ['expired_date', 'value', 'machine']
+
+
+INCREASE = (
+    ("MACHINE", "MACHINE"),
+    ("FINGERPRINT", "FINGERPRINT"),
+)
+
+
+class IncreasePayDateSerializer(serializers.Serializer):
+    months = serializers.IntegerField()
+    id = serializers.CharField()
+    type = serializers.ChoiceField(choices=INCREASE)
+
+    def update(self):
+        def add_months(source_date, months=1):
+            month = source_date.month - 1 + months
+            year = source_date.year + month // 12
+            month = month % 12 + 1
+            day = min(source_date.day, calendar.monthrange(year, month)[1])
+            return datetime.date(year, month, day)
+
+        data = self.validated_data
+        if data['type'] == 'MACHINE':
+            machine = Machine.objects.get(ip_address=self.validated_data['id'])
+            new_date = add_months(machine.pay_date, self.validated_data['months'])
+            setattr(machine, 'pay_date', new_date)
+            machine.save()
+        if data['type'] == 'FINGERPRINT':
+            fingerprint = BASFingerprint.objects.get(pk=int(data['id']))
+            new_date = add_months(fingerprint.pay_date, self.validated_data['months'])
+            setattr(fingerprint, 'pay_date', new_date)
+            fingerprint.save()

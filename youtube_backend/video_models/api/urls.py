@@ -15,6 +15,10 @@ urlpatterns = [
     path('add_video/', views_user_api.add_video),
     path('set_updated_video_data/', views_bas_api.set_updated_video_data),
     path('on_error/', views_bas_api.on_error),
-    path('parse_seo_data/', parse_data_view.get_data)
+    path('parse_seo_data/', parse_data_view.get_data),
+    path('add_machine/', views_user_api.add_machine),
+    path('add_fingerprint/', views_user_api.add_fingerprint),
+    path('get_all_machine/', views_user_api.get_all_machine),
+    path('increase_pay_day/', views_user_api.increase_pay_day)
 ]
 
