@@ -1,7 +1,3 @@
-import calendar
-import datetime
-
-from django.db.models import Q
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -9,7 +5,8 @@ from rest_framework.response import Response
 
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
-    VideoIdSerializerSerializer, MachineSerializer, AddMachineSerializer, BASFingerprintSerializer, IncreasePayDateSerializer
+    VideoIdSerializerSerializer, MachineSerializer, AddMachineSerializer, BASFingerprintSerializer, \
+    IncreasePayDateSerializer, AnswerMachineSerializer
 from ..models import VideoData, InWork, Machine
 
 
@@ -22,7 +19,6 @@ from ..models import VideoData, InWork, Machine
 )
 @api_view(['GET'])
 def get_all_video(request):
-    print("all")
     all_video = VideoData.objects.all()
     serializer = GetRequestVideoDataSerializer(all_video, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
@@ -98,16 +94,16 @@ def add_video(request):
     post=extend_schema(
         description='Регистрация машины в системе',
         request=MachineSerializer,
-        responses=AddMachineSerializer
+        responses=AnswerMachineSerializer
     ),
 )
 @api_view(['POST'])
 def add_machine(request):
-    serializer = MachineSerializer(data=request.data, many=False)
+    serializer = AnswerMachineSerializer(data=request.data, many=False)
     serializer.is_valid(raise_exception=True)
     serializer.save()
 
-    return Response({"result": True, "license": serializer.data['machine_license']}, status=status.HTTP_200_OK)
+    return Response({"result": True, "data": serializer.data}, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(

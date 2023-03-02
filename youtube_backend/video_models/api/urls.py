@@ -19,6 +19,7 @@ urlpatterns = [
     path('add_machine/', views_user_api.add_machine),
     path('add_fingerprint/', views_user_api.add_fingerprint),
     path('get_all_machine/', views_user_api.get_all_machine),
-    path('increase_pay_day/', views_user_api.increase_pay_day)
+    path('increase_pay_day/', views_user_api.increase_pay_day),
+    path('get_fingerprint/', views_bas_api.get_fingerprint)
 ]
 

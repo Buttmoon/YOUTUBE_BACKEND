@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer
-from video_models.models import VideoData, InWork, Proxy, Machine
+from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint
 
 
 @extend_schema_view(
@@ -161,6 +161,18 @@ def get_updated_videos(request):
     serializer = VideoDataSerializer(video, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
+
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['POST'])
+def get_fingerprint(request):
+    machine_license = request.data['license']
+    machine = Machine.objects.get(machine_license=machine_license)
+    machine_fingerprint = BASFingerprint.objects.get(machine=machine.pk).value
+    return Response({"fingerprint": machine_fingerprint}, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(

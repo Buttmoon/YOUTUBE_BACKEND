@@ -135,6 +135,12 @@ class MachineSerializer(serializers.ModelSerializer):
         fields = ['ip_address', 'pay_date']
 
 
+class AnswerMachineSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Machine
+        fields = ['ip_address', 'pay_date', 'machine_license']
+
+
 class AddMachineSerializer(serializers.Serializer):
     result = serializers.BooleanField(
         default=True
