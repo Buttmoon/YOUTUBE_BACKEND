@@ -53,6 +53,6 @@ class UserModelAdmin(admin.ModelAdmin):
 
 @admin.register(BASFingerprint)
 class FingerprintAdmin(admin.ModelAdmin):
-    search_fields = ['machine']
+    search_fields = ['machine', 'value']
     list_filter = ['is_active']
     list_display = ['machine', 'value', 'is_active']
