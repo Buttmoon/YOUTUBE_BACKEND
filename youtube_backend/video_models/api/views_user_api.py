@@ -33,6 +33,7 @@ def get_all_video(request):
 )
 @api_view(['POST'])
 def stop_video(request):
+
     try:
         video = VideoData.objects.get(pk=request.data['video_id'])
     except:
