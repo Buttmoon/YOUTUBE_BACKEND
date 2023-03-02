@@ -145,7 +145,7 @@ class AddMachineSerializer(serializers.Serializer):
 class BASFingerprintSerializer(serializers.ModelSerializer):
     class Meta:
         model = BASFingerprint
-        fields = ['expired_date', 'value', 'machine']
+        fields = ['pay_date', 'value', 'machine']
 
 
 INCREASE = (
