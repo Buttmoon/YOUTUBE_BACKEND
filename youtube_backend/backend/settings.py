@@ -64,7 +64,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 AUTH_USER_MODEL = 'video_models.User'
-
+DJANGO_ALLOW_ASYNC_UNSAFE=True
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=165),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=90),

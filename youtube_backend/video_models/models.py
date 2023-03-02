@@ -206,11 +206,15 @@ class VideoData(models.Model):
         blank=True,
         null=True
     )
-    views = models.IntegerField()
+    views = models.IntegerField(
+        default=0
+    )
     current_view = models.IntegerField(
         default=0
     )
-    threads = models.IntegerField()
+    threads = models.IntegerField(
+        default=5
+    )
     active_super_mode = models.BooleanField(
         default=False
     )
@@ -232,6 +236,9 @@ class VideoData(models.Model):
     comment = models.TextField(
         null=True,
         blank=True
+    )
+    is_cleaver_search = models.BooleanField(
+        default=False
     )
     created_by = models.ForeignKey(
         User,

@@ -3,6 +3,5 @@
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/youtube_backend" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/youtube_backend/seo_parser_bot" vcs="Git" />
   </component>
 </project>

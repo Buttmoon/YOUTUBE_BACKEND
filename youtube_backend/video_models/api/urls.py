@@ -1,7 +1,7 @@
 from django.urls import path
 from . import views_user_api
 from . import views_bas_api
-from . import parse_data_view
+from seo_parser import parse_data_view
 
 urlpatterns = [
     path('get_videos/', views_bas_api.get_videos),
@@ -15,6 +15,6 @@ urlpatterns = [
     path('add_video/', views_user_api.add_video),
     path('set_updated_video_data/', views_bas_api.set_updated_video_data),
     path('on_error/', views_bas_api.on_error),
-    path('parse_seo_data/', parse_data_view.parse_seo_data)
+    path('parse_seo_data/', parse_data_view.get_data)
 ]
 
