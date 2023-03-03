@@ -5,6 +5,7 @@ from video_models.models import User
 
 
 def authenticate(self, request, username=None, password=None, **kwargs):
+    print("hui")
     if username is None:
         username = kwargs.get(User.USERNAME_FIELD)
     if username is None or password is None:
