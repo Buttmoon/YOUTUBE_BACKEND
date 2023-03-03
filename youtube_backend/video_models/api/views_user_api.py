@@ -166,6 +166,7 @@ def increase_pay_day(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_user_data(request):
+    return Response(request.user, status=status.HTTP_200_OK)
     user = User.objects.get(username=request.user)
     queryset = UserProfile.objects.get(user=user)
     serializer = UserSerializer(queryset, many=False)
