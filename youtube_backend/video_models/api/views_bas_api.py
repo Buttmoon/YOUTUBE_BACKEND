@@ -16,8 +16,10 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
 )
 @api_view(['POST'])
 def get_videos(request):
-    machine_id = request.data
-    queryset = VideoData.objects.filter(status='NEW', machine=machine_id)
+    machine_license = request.data
+    machine = Machine.objects.get(machine_license=machine_license)
+    queryset = VideoData.objects.filter(status='NEW',
+                                        machine=machine.pk)
     serializer = VideoDataSerializer(queryset, many=True)
     if serializer.data is not []:
         for video in serializer.data:
@@ -116,7 +118,9 @@ def increase_video_current_views(request):
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     setattr(video, 'current_view', video.current_view + 1)
     video.save()
-
+    Proxy.objects.filter(socket=request.data['socket']).update(
+        in_use=False
+    )
     return Response(status=status.HTTP_200_OK)
 
 
@@ -147,6 +151,9 @@ def on_error(request):
     serializer = ErrorsFromBrowserAutomationStudioSerializer(data=answer, many=False)
     serializer.is_valid(raise_exception=True)
     serializer.find_one()
+    Proxy.objects.filter(socket=answer['socket']).update(
+        in_use=False
+    )
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -173,6 +180,18 @@ def get_fingerprint(request):
     machine = Machine.objects.get(machine_license=machine_license)
     machine_fingerprint = BASFingerprint.objects.get(machine=machine.pk).value
     return Response({"fingerprint": machine_fingerprint}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def get_rand_proxy(request):
+    machine_license = request.data['socket']
+    machine = Machine.objects.get(machine_license=machine_license)
+    proxy = Proxy.objects.filter(in_use=False,
+                                 linked_to_machine=machine.pk).order_by('?').first()
+    print(proxy.socket)
+    setattr(proxy, 'in_use', True)
+    proxy.save()
+    return Response({"socket": proxy.socket})
 
 
 @extend_schema_view(

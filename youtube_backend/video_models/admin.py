@@ -20,8 +20,10 @@ class VideoDataAdmin(admin.ModelAdmin):
 
 @admin.register(Proxy)
 class ProxyAdmin(admin.ModelAdmin):
-    list_display = ["in_use", "max_in_use", 'proxy_type', 'is_active', 'date_end',
-                    'is_linked', 'country']
+    empty_value_display = 'None'
+    list_filter = ['linked_to_machine']
+    search_fields = ['linked_to_machine', 'socket']
+    list_display = ["linked_to_machine", "socket", "in_use", 'proxy_type', 'is_active', 'date_end']
 
 
 @admin.register(InWork)

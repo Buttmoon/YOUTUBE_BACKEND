@@ -20,6 +20,9 @@ urlpatterns = [
     path('add_fingerprint/', views_user_api.add_fingerprint),
     path('get_all_machine/', views_user_api.get_all_machine),
     path('increase_pay_day/', views_user_api.increase_pay_day),
-    path('get_fingerprint/', views_bas_api.get_fingerprint)
+    path('get_fingerprint/', views_bas_api.get_fingerprint),
+    path('get_user_data/', views_user_api.get_user_data),
+    path('upload_file/', views_user_api.FileUploadView.as_view()),
+    path('get_rand_proxy/', views_bas_api.get_rand_proxy)
 ]
 

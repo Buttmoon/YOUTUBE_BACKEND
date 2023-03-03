@@ -151,33 +151,16 @@ class Proxy(models.Model):
         null=True,
         on_delete=models.PROTECT
     )
-    max_in_use = models.IntegerField()
-    in_use = models.IntegerField(
-        blank=True,
-        null=True
-    )
-    country = models.CharField(
-        max_length=200
-    )
-    is_linked = models.BooleanField(
+    in_use = models.BooleanField(
         default=False
     )
-    socket = models.CharField(
-        max_length=20
-    )
-    login = models.CharField(
-        max_length=255,
-        null=True,
-        blank=True
-    )
-    password = models.CharField(
-        max_length=255,
+    socket = models.TextField(
         blank=True,
         null=True
     )
 
     def __str__(self):
-        return f'{self.proxy_type} {self.socket}'
+        return f'{self.proxy_type}'
 
 
 class VideoData(models.Model):
@@ -257,6 +240,19 @@ class VideoData(models.Model):
         return self.video_title
 
 
+class Cookies(models.Model):
+    data = models.TextField()
+    in_use = models.BooleanField(
+        default=False
+    )
+    in_work = models.ForeignKey(
+        'InWork',
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT
+    )
+
+
 class InWork(models.Model):
     machine = models.ForeignKey(
         Machine,
@@ -276,21 +272,14 @@ class InWork(models.Model):
         blank=True,
         null=True
     )
+    cocki_data = models.ForeignKey(
+        Cookies,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True
+    )
     created_at = models.DateTimeField(
         default=timezone.now
-    )
-
-
-class Cookies(models.Model):
-    data = models.TextField()
-    in_use = models.BooleanField(
-        default=False
-    )
-    in_work = models.ForeignKey(
-        InWork,
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT
     )
 
 

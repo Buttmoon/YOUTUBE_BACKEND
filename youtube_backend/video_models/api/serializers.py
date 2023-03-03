@@ -4,7 +4,7 @@ import datetime
 from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint
+from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint, User
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
@@ -38,6 +38,17 @@ class VideoDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = VideoData
         fields = "__all__"
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['username', 'user_role']
+
+
+class UserSerializerResponse(serializers.Serializer):
+    result = serializers.BooleanField()
+    data = UserSerializer(many=False)
 
 
 class CountOfViewsSerializer(serializers.ModelSerializer):
@@ -184,3 +195,8 @@ class IncreasePayDateSerializer(serializers.Serializer):
             new_date = add_months(fingerprint.pay_date, self.validated_data['months'])
             setattr(fingerprint, 'pay_date', new_date)
             fingerprint.save()
+
+
+class ProxyListSerializers(serializers.Serializer):
+    machine = serializers.CharField()
+    proxy_list = serializers.CharField()

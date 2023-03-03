@@ -1,14 +1,18 @@
+import os
+
 from drf_spectacular.utils import extend_schema_view, extend_schema
-from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework import status, views
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.parsers import FileUploadParser, MultiPartParser
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
-    VideoIdSerializerSerializer, MachineSerializer, AddMachineSerializer, BASFingerprintSerializer, \
-    IncreasePayDateSerializer, AnswerMachineSerializer
-from ..models import VideoData, InWork, Machine
-
+    VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
+    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, ProxyListSerializers
+from ..models import VideoData, InWork, Machine, User, Proxy
+import zipfile
 
 # client part
 @extend_schema_view(
@@ -19,8 +23,8 @@ from ..models import VideoData, InWork, Machine
 )
 @api_view(['GET'])
 def get_all_video(request):
-    all_video = VideoData.objects.all()
-    serializer = GetRequestVideoDataSerializer(all_video, many=True)
+    queryset = VideoData.objects.all()
+    serializer = GetRequestVideoDataSerializer(queryset, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
 
 
@@ -50,6 +54,7 @@ def stop_video(request):
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
+# on update
 @extend_schema_view(
     post=extend_schema(
         description='Обновить конкретное видео',
@@ -149,3 +154,46 @@ def increase_pay_day(request):
     serializer.is_valid(raise_exception=True)
     serializer.update()
     return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        description='Получение данных пользователя',
+        responses=UserSerializerResponse
+    ),
+)
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_user_data(request):
+    queryset = User.objects.get(username=request.user)
+    serializer = UserSerializer(queryset, many=False)
+    serializer = UserSerializerResponse({"result": True, "data": serializer.data}, many=False)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class FileUploadView(views.APIView):
+    parser_classes = (MultiPartParser,)
+
+    def post(self, request, format=None, id=None, ):
+        if 'file' not in request.data:
+            return Response({"result": False, "Error": "Empty content"})
+        file = request.data['file']
+        if str(file).endswith('.txt'):
+            with open(file.name,  'wb+') as destination:
+                for chunk in file.chunks():
+                    destination.write(chunk)
+            machine = ""
+            with open(file.name,  'r') as destination:
+                for line in destination:
+                    if line.startswith('server'):
+                        socket = line.split('=')[1]
+                        machine = Machine.objects.filter(ip_address=socket.split(':')[0],
+                                                         port=socket.split(':')[1]).first()
+                    else:
+                        Proxy.objects.create(
+                            linked_to_machine=machine,
+                            socket=line
+                        )
+
+            os.remove(str(file))
+        return Response({"result": True}, status=status.HTTP_201_CREATED)
