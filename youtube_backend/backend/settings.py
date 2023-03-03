@@ -177,6 +177,9 @@ except:
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
+
+AUTHENTICATION_BACKENDS = ['video_models.auth_backend.AuthBackend']
+
 LANGUAGE_CODE = 'ru-Ru'
 
 TIME_ZONE = 'Europe/Moscow'
