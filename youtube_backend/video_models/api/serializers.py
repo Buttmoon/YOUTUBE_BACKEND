@@ -149,7 +149,7 @@ class MachineSerializer(serializers.ModelSerializer):
 class AnswerMachineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Machine
-        fields = ['ip_address', 'pay_date', 'machine_license']
+        fields = ['ip_address', 'pay_date', 'machine_license', "max_threads"]
 
 
 class AddMachineSerializer(serializers.Serializer):
