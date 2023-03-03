@@ -43,7 +43,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ['__all__']
+        fields = '__all__'
 
 
 class UserSerializerResponse(serializers.Serializer):

@@ -45,7 +45,6 @@ class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
 
 @admin.register(UserProfile)
 class UserModelAdmin(admin.ModelAdmin):
-    search_fields = ['user']
     list_display = ['user', 'user_role', 'last_name', 'first_name']
 
 
