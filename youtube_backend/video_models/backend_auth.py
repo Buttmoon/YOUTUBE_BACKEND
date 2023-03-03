@@ -7,7 +7,7 @@ class AuthBackend(ModelBackend):
         user = get_user_model()
 
         try:
-            username = kwargs.get('email', None)
+            username = kwargs.get('username', None)
             if username is None:
                 username = kwargs.get('username', None)
             user = user.objects.get(username=username)
