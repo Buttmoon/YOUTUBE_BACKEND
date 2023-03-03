@@ -17,6 +17,7 @@ class SeoBot:
         self.url = url
         self.char_filter = char_filter
         self.data = []
+        self.seo_header = ""
         self.split_string = split_string
 
     @async_to_sync
@@ -37,6 +38,7 @@ class SeoBot:
 
                 @client.on(events.MessageEdited(chats=self.bot_username, incoming=True, func=filter_text))
                 async def handler(event):
+                    self.seo_header = event.message.message.split(self.split_string)[0]
                     self.data = event.message.message.split(self.split_string)[1]
 
                     await client.disconnect()
@@ -51,6 +53,9 @@ class SeoBot:
     def format_seo_data(self):
         tag_list = self.data.split('\n')
         tag_data = []
+        seo_views = self.seo_header.split('Views:')[1].split('\n')
+        # tag_data['views'] = seo_views[0]
+        # print(tag_data)
         for tag in tag_list:
             if tag:
                 separated_tag = tag.split('#')

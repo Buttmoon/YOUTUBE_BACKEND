@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Machine, VideoData, Proxy, InWork, Cookies, MachineStatus, \
+from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
     ErrorsFromBrowserAutomationStudio, User, BASFingerprint
 
 
@@ -30,11 +30,6 @@ class ProxyAdmin(admin.ModelAdmin):
 class InWorkAdmin(admin.ModelAdmin):
     search_fields = ['video__video_title', 'video__video_url']
     list_display = ['machine', 'video', 'thread_number']
-
-
-@admin.register(Cookies)
-class CookiesAdmin(admin.ModelAdmin):
-    list_display = ['pk', 'in_use']
 
 
 @admin.register(MachineStatus)

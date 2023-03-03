@@ -239,20 +239,6 @@ class VideoData(models.Model):
     def __str__(self):
         return self.video_title
 
-
-class Cookies(models.Model):
-    data = models.TextField()
-    in_use = models.BooleanField(
-        default=False
-    )
-    in_work = models.ForeignKey(
-        'InWork',
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT
-    )
-
-
 class InWork(models.Model):
     machine = models.ForeignKey(
         Machine,
@@ -268,12 +254,6 @@ class InWork(models.Model):
     thread_number = models.IntegerField()
     proxy = models.ForeignKey(
         Proxy,
-        on_delete=models.CASCADE,
-        blank=True,
-        null=True
-    )
-    cocki_data = models.ForeignKey(
-        Cookies,
         on_delete=models.CASCADE,
         blank=True,
         null=True
