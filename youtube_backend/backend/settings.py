@@ -63,7 +63,7 @@ SPECTACULAR_SETTINGS = {
     # OTHER SETTINGS
 }
 
-AUTH_USER_MODEL = 'video_models.User'
+
 DJANGO_ALLOW_ASYNC_UNSAFE=True
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=165),
@@ -186,7 +186,7 @@ except:
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
 
-AUTHENTICATION_BACKENDS = ['video_models.backend_auth.AuthBackend']
+AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
 
 LANGUAGE_CODE = 'ru-Ru'
 

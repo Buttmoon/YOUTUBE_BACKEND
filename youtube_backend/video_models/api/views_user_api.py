@@ -1,18 +1,19 @@
 import os
 
+from django.contrib.auth.models import User
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status, views
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.parsers import FileUploadParser, MultiPartParser
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
-    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, ProxyListSerializers
-from ..models import VideoData, InWork, Machine, User, Proxy
-import zipfile
+    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse
+from ..models import VideoData, InWork, Machine, UserProfile, Proxy
+
 
 # client part
 @extend_schema_view(
@@ -165,7 +166,8 @@ def increase_pay_day(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_user_data(request):
-    queryset = User.objects.get(username=request.user)
+    user = User.objects.get(username=request.user)
+    queryset = UserProfile.objects.get(user=user.pk)
     serializer = UserSerializer(queryset, many=False)
     serializer = UserSerializerResponse({"result": True, "data": serializer.data}, many=False)
     return Response(serializer.data, status=status.HTTP_200_OK)

@@ -4,7 +4,7 @@ import datetime
 from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint, User
+from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint, UserProfile
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
@@ -42,8 +42,8 @@ class VideoDataSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
-        fields = ['username', 'user_role']
+        model = UserProfile
+        fields = ['__all__']
 
 
 class UserSerializerResponse(serializers.Serializer):

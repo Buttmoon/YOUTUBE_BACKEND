@@ -1,7 +1,6 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
 from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, User, BASFingerprint
+    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint
 
 
 # Register your models here.
@@ -44,9 +43,10 @@ class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
     list_display = ['created_at', 'updated_at', 'machine', 'video', 'error_type', 'number_of_errors']
 
 
-@admin.register(User)
-class UserModelAdmin(UserAdmin):
-    list_display = ['username', 'email', 'user_role']
+@admin.register(UserProfile)
+class UserModelAdmin(admin.ModelAdmin):
+    search_fields = ['user']
+    list_display = ['user', 'user_role', 'last_name', 'first_name']
 
 
 @admin.register(BASFingerprint)
