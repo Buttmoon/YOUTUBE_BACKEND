@@ -28,7 +28,6 @@ class UserManager(BaseUserManager):
             username=username,
             password=password,
         )
-        user.staff = True
         user.save(using=self._db)
         return user
 
@@ -42,8 +41,6 @@ class UserManager(BaseUserManager):
             password=password,
         )
         user.is_superuser = True
-        user.staff = True
-        user.admin = True
         user.save(using=self._db)
         return user
 
@@ -63,8 +60,6 @@ class User(AbstractUser):
     first_name = None
     last_name = None
     date_joined = None
-    staff = models.BooleanField(default=False)
-    admin = models.BooleanField(default=False)
 
     objects = UserManager()
 
@@ -74,13 +69,6 @@ class User(AbstractUser):
     def has_module_perms(self, app_label):
         return True
 
-    @property
-    def is_staff(self):
-        return self.staff
-
-    @property
-    def is_admin(self):
-        return self.admin
 
 
 class Machine(models.Model):
