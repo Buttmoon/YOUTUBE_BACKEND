@@ -157,6 +157,7 @@ class AddMachineSerializer(serializers.Serializer):
         default=True
     )
     license = serializers.UUIDField()
+    max_threads = serializers.IntegerField()
 
 
 class BASFingerprintSerializer(serializers.ModelSerializer):
