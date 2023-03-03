@@ -55,7 +55,7 @@ class SeoBot:
         tag_data = []
         seo_views = self.seo_header.split('Views:')[1].split('\n')
         # tag_data['views'] = seo_views[0]
-        # print(tag_data)
+        print(seo_views)
         for tag in tag_list:
             if tag:
                 separated_tag = tag.split('#')
