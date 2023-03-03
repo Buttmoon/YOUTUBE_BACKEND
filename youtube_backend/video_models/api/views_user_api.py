@@ -169,8 +169,8 @@ def get_user_data(request):
 
     user = User.objects.get(username=request.user)
 
-    return Response({"res": user.pk}, status=status.HTTP_200_OK)
-    queryset = UserProfile.objects.get(user=user)
+    # return Response({"res": user.pk}, status=status.HTTP_200_OK)
+    queryset = UserProfile.objects.get(user=user.username)
     serializer = UserSerializer(queryset, many=False)
     serializer = UserSerializerResponse({"result": True, "data": serializer.data}, many=False)
     return Response(serializer.data, status=status.HTTP_200_OK)
