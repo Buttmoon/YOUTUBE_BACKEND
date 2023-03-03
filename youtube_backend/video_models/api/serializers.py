@@ -143,7 +143,7 @@ class VideoOnUpdateSerializerSerializer(serializers.Serializer):
 class MachineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Machine
-        fields = ['ip_address', 'pay_date']
+        fields = ['ip_address', 'pay_date', "max_threads"]
 
 
 class AnswerMachineSerializer(serializers.ModelSerializer):
