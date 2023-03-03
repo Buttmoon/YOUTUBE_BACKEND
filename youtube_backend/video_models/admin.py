@@ -46,7 +46,7 @@ class ErrorsFromBrowserAutomationStudioAdmin(admin.ModelAdmin):
 
 @admin.register(User)
 class UserModelAdmin(UserAdmin):
-    list_display = ['username', 'email', 'user_role']
+    list_display = ['admin', 'staff', 'username', 'email', 'user_role']
 
 
 @admin.register(BASFingerprint)
