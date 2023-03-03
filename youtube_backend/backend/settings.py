@@ -178,7 +178,7 @@ except:
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
 
-AUTHENTICATION_BACKENDS = ['video_models.auth_backend.AuthBackend']
+AUTHENTICATION_BACKENDS = ['video_models.backend_auth.AuthBackend']
 
 LANGUAGE_CODE = 'ru-Ru'
 
