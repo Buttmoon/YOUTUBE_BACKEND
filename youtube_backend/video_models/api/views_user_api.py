@@ -167,7 +167,7 @@ def increase_pay_day(request):
 @permission_classes([IsAuthenticated])
 def get_user_data(request):
     user = User.objects.get(username=request.user)
-    queryset = UserProfile.objects.get(user=user.pk)
+    queryset = UserProfile.objects.get(user=user)
     serializer = UserSerializer(queryset, many=False)
     serializer = UserSerializerResponse({"result": True, "data": serializer.data}, many=False)
     return Response(serializer.data, status=status.HTTP_200_OK)
