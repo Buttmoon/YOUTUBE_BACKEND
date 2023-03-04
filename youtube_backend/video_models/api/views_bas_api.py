@@ -120,8 +120,7 @@ def increase_video_current_views(request):
     print("-----")
     print("Increace", request.data)
     print("-----")
-    print("-----")
-    print("-----")
+
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     setattr(video, 'current_view', video.current_view + 1)
     video.save()
