@@ -23,6 +23,7 @@ urlpatterns = [
     path('get_fingerprint/', views_bas_api.get_fingerprint),
     path('get_user_data/', views_user_api.get_user_data),
     path('upload_file/', views_user_api.FileUploadView.as_view()),
-    path('get_rand_proxy/', views_bas_api.get_rand_proxy)
+    path('get_rand_proxy/', views_bas_api.get_rand_proxy),
+    path('set_proxy_false/', views_user_api.set_proxy_false)
 ]
 

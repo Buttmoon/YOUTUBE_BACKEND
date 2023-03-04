@@ -202,3 +202,11 @@ class FileUploadView(views.APIView):
 
             os.remove(str(file))
         return Response({"result": True}, status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+def set_proxy_false(request):
+    Proxy.objects.filter(in_use=True).update(
+        in_use=False
+    )
+    return Response({"result": True})
