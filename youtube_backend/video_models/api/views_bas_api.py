@@ -115,16 +115,11 @@ def set_data_video_threads(request):
 )
 @api_view(['POST'])
 def increase_video_current_views(request):
-    print("-----")
-    print("-----")
-    print("-----")
-    print("Increace", request.data)
-    print("-----")
-
+    socket = request.data['socket'] + ' '
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     setattr(video, 'current_view', video.current_view + 1)
     video.save()
-    Proxy.objects.filter(socket=request.data['socket']).update(
+    Proxy.objects.filter(socket=socket).update(
         in_use=False
     )
     return Response(status=status.HTTP_200_OK)
@@ -155,18 +150,12 @@ def check_view_goal_achieved(request):
 def on_error(request):
 
     answer = request.data
-    print("-----")
-    print("-----")
-    print("-----")
-    print("-----", answer)
-    print("-----")
-    print("-----")
-    print("-----")
     answer['video'] = getattr(VideoData.objects.filter(video_title=request.data['video_id']).first(), 'pk')
     serializer = ErrorsFromBrowserAutomationStudioSerializer(data=answer, many=False)
     serializer.is_valid(raise_exception=True)
     serializer.find_one()
-    Proxy.objects.filter(socket=answer['socket']).update(
+    socket = request.data['socket'] + ' '
+    Proxy.objects.filter(socket=socket).update(
         in_use=False
     )
     return Response({"result": True}, status=status.HTTP_200_OK)
