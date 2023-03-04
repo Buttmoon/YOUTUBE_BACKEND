@@ -115,6 +115,13 @@ def set_data_video_threads(request):
 )
 @api_view(['POST'])
 def increase_video_current_views(request):
+    print("-----")
+    print("-----")
+    print("-----")
+    print("Increace", request.data)
+    print("-----")
+    print("-----")
+    print("-----")
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     setattr(video, 'current_view', video.current_view + 1)
     video.save()
@@ -131,13 +138,7 @@ def increase_video_current_views(request):
 )
 @api_view(['POST'])
 def check_view_goal_achieved(request):
-    print("-----")
-    print("-----")
-    print("-----")
-    print("-----", request.data)
-    print("-----")
-    print("-----")
-    print("-----")
+
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     if video.current_view >= video.views:
         InWork.objects.filter(pk=video.pk).delete()
