@@ -147,7 +147,7 @@ def check_view_goal_achieved(request):
 @api_view(['POST'])
 def on_error(request):
     answer = request.data
-    answer['video'] = getattr(VideoData.objects.filter(video_title=request.data['video']).first(), 'pk')
+    answer['video'] = getattr(VideoData.objects.filter(video_title=request.data['video_id']).first(), 'pk')
     serializer = ErrorsFromBrowserAutomationStudioSerializer(data=answer, many=False)
     serializer.is_valid(raise_exception=True)
     serializer.find_one()
