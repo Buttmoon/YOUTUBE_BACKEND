@@ -194,6 +194,15 @@ class FileUploadView(views.APIView):
                         socket = line.split('=')[1]
                         machine = Machine.objects.filter(ip_address=socket.split(':')[0],
                                                          port=socket.split(':')[1]).first()
+
+                        if 'action' in request.data:
+                            if request.data['action'] == 'None':
+                                Proxy.objects.filter(linked_to_machine=None).delete()
+                                return Response({'result': True, 'msg': 'None machine proxy deleted'})
+                            elif request.data['action'] == 're-setup':
+                                Proxy.objects.filter(linked_to_machine=machine).delete()
+                            else:
+                                return Response({'result': False, 'msg': 'Action doesnt find'})
                     else:
                         Proxy.objects.create(
                             linked_to_machine=machine,
