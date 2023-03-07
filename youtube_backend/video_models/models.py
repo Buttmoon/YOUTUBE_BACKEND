@@ -33,7 +33,6 @@ class UserProfile(models.Model):
     )
 
 
-
 class Machine(models.Model):
     ip_address = models.CharField(
         primary_key=True,

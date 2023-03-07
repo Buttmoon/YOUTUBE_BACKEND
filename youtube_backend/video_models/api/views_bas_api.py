@@ -192,6 +192,12 @@ def get_rand_proxy(request):
     machine = Machine.objects.get(machine_license=machine_license)
     proxy = Proxy.objects.filter(in_use=False,
                                  linked_to_machine=machine.pk).order_by('?').first()
+    if proxy is None:
+        Proxy.objects.filter(in_use=True).update(
+            in_use=False
+        )
+        proxy = Proxy.objects.filter(in_use=False,
+                                     linked_to_machine=machine.pk).order_by('?').first()
     print(proxy.socket)
     setattr(proxy, 'in_use', True)
     proxy.save()
