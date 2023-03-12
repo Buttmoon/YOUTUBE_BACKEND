@@ -189,6 +189,7 @@ class VideoData(models.Model):
     def __str__(self):
         return self.video_title
 
+
 class InWork(models.Model):
     machine = models.ForeignKey(
         Machine,

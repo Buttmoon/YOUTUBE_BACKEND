@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'rest_framework_simplejwt.token_blacklist',
     'rest_framework',
-    'video_models.apps.VideoModelsConfig'
+    'video_models.apps.VideoModelsConfig',
+    'task.apps.TaskConfig'
 ]
 
 REST_FRAMEWORK = {
@@ -211,3 +212,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+
+REDIS_HOST = 'localhost'
+REDIS_PORT = 6379
