@@ -90,7 +90,7 @@ def add_video(request):
     new_video['tag_for_search'] = new_video['main_tag']
     check = VideoData.objects.filter(video_url=new_video['video_url'])
 
-    if check is not None:
+    if len(check) != 0:
         return Response({"result": False, "msg": "Already exist"})
 
     serializer = VideoDataSerializer(data=new_video, many=False)
