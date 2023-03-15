@@ -22,11 +22,11 @@ def get_videos(request):
                                         machine=machine.pk).first()
     serializer = VideoDataSerializer(queryset, many=False)
     serializer_array = [serializer.data]
-    if serializer_array is not []:
-        for video in serializer_array:
-            VideoData.objects.filter(pk=video['id']).update(
-                status='IN_PROCESSING'
-            )
+    # if serializer_array is not []:
+    #     for video in serializer_array:
+    #         VideoData.objects.filter(pk=video['id']).update(
+    #             status='IN_PROCESSING'
+    #         )
     return Response(serializer_array, status=status.HTTP_200_OK)
 
 
