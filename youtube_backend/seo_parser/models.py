@@ -1,5 +1,6 @@
 import asyncio
 import re
+from urllib import request
 
 from asgiref.sync import async_to_sync
 from telethon import TelegramClient, events
@@ -56,7 +57,7 @@ class SeoBot:
         tag_seo_object = {}
         seo_views = self.seo_header.split('Views:')[1].split('\n')
         tag_seo_object['views'] = seo_views[0]
-        print(tag_seo_object)
+
         for tag in tag_list:
             if tag:
                 separated_tag = tag.split('#')

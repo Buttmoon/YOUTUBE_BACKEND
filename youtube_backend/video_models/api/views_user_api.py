@@ -218,6 +218,15 @@ class FileUploadView(views.APIView):
         return Response({"result": True}, status=status.HTTP_201_CREATED)
 
 
+@api_view(['POST'])
+def remove_proxy(request):
+    data = request.data
+    machine = Machine.objects.get(ip_address=data['machine_id']).pk
+    Proxy.objects.filter(linked_to_machine=machine).delete()
+
+    return Response({"result": True})
+
+
 @api_view(['GET'])
 def set_proxy_false(request):
     Proxy.objects.filter(in_use=True).update(

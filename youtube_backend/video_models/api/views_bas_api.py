@@ -213,3 +213,5 @@ def get_rand_proxy(request):
 @api_view(['POST'])
 def bas_after_update(request):
     return Response(status=status.HTTP_200_OK)
+
+
