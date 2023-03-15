@@ -15,6 +15,7 @@ urlpatterns = [
     path('increase_pay_day/', views_user_api.increase_pay_day),
     path('get_user_data/', views_user_api.get_user_data),
     path('upload_file/', views_user_api.FileUploadView.as_view()),
-    path('set_proxy_false/', views_user_api.set_proxy_false)
+    path('set_proxy_false/', views_user_api.set_proxy_false),
+    path('remove_proxy/', views_user_api.remove_proxy),
 ]
 
