@@ -19,8 +19,8 @@ def get_videos(request):
     machine_license = request.data
     machine = Machine.objects.get(machine_license=machine_license)
     queryset = VideoData.objects.filter(status='NEW',
-                                        machine=machine.pk)
-    serializer = VideoDataSerializer(queryset, many=True)
+                                        machine=machine.pk).first()
+    serializer = VideoDataSerializer([queryset], many=True)
     if serializer.data is not []:
         for video in serializer.data:
             VideoData.objects.filter(pk=video['id']).update(
@@ -172,6 +172,7 @@ def get_updated_videos(request):
     serializer = VideoDataSerializer(video, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 @extend_schema_view(
     post=extend_schema(
