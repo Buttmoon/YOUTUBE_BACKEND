@@ -17,7 +17,6 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
 @api_view(['POST'])
 def get_videos(request):
     machine_license = request.data
-    print(machine_license)
     machine = Machine.objects.get(machine_license=machine_license)
     queryset = VideoData.objects.filter(status='NEW',
                                         machine=machine.pk).first()
@@ -163,9 +162,11 @@ def on_error(request):
         description='BAS конфигурация',
     ),
 )
-@api_view(['GET'])
+@api_view(['POST'])
 def get_updated_videos(request):
-    video = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'))
+    machine_license = request.data
+    machine = Machine.objects.get(machine_license=machine_license)
+    video = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'), machine=machine.pk)
     serializer = VideoDataSerializer(video, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
