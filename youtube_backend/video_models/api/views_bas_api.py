@@ -17,16 +17,12 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
 @api_view(['POST'])
 def get_videos(request):
     machine_license = request.data
+    print(machine_license)
     machine = Machine.objects.get(machine_license=machine_license)
     queryset = VideoData.objects.filter(status='NEW',
                                         machine=machine.pk).first()
     serializer = VideoDataSerializer(queryset, many=False)
     serializer_array = [serializer.data]
-    # if serializer_array is not []:
-    #     for video in serializer_array:
-    #         VideoData.objects.filter(pk=video['id']).update(
-    #             status='IN_PROCESSING'
-    #         )
     return Response(serializer_array, status=status.HTTP_200_OK)
 
 
