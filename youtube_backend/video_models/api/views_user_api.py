@@ -127,8 +127,7 @@ def add_machine(request):
 @api_view(['GET'])
 def get_all_machine(request):
     queryset = Machine.objects.filter(is_active=True)
-    serializer = MachineSerializer(data=queryset, many=True)
-    serializer.is_valid(raise_exception=True)
+    serializer = MachineSerializer(queryset, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
