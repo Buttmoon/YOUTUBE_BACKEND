@@ -72,14 +72,14 @@ def set_updated_video_data(request):
 @api_view(['POST'])
 def set_data_video_threads(request):
     for data in request.data['data']:
-        print(data.split(':')[0], type(data.split(':')[0]))
+        print(data.split(':'))
         check_if_video_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])),
                                                   thread_number=int(data.split(':')[9]))
         if len(check_if_video_ex) > 0:
             continue
         if data.split(':')[0] == '0':
             continue
-        print(data.split(':'))
+
         video_array = {
             'id': data.split(':')[0],
             'video_title': data.split(':')[1],
