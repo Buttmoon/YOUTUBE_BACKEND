@@ -84,27 +84,31 @@ class GetRequestVideoDataSerializer(serializers.ModelSerializer):
 class ErrorsFromBrowserAutomationStudioSerializer(serializers.ModelSerializer):
     def find_one(self):
         data = self.validated_data
-        check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
-            machine=data['machine'],
-            video=data['video'],
-            error_type=data['error_type'],
-            error_text=data['error_text'],
-        ).first()
-        if check_error:
-            curr_count = check_error.number_of_errors
-            setattr(check_error, 'number_of_errors', curr_count + 1)
-            setattr(check_error, 'updated_at', timezone.now())
-            check_error.save()
 
-        else:
-            new_error = ErrorsFromBrowserAutomationStudio(
+        try:
+            check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
                 machine=data['machine'],
                 video=data['video'],
                 error_type=data['error_type'],
-                error_text=data['error_text']
-            )
-            new_error.save()
-            print(new_error.pk)
+                error_text=data['error_text'],
+            ).first()
+            if check_error:
+                curr_count = check_error.number_of_errors
+                setattr(check_error, 'number_of_errors', curr_count + 1)
+                setattr(check_error, 'updated_at', timezone.now())
+                check_error.save()
+
+            else:
+                new_error = ErrorsFromBrowserAutomationStudio(
+                    machine=data['machine'],
+                    video=data['video'],
+                    error_type=data['error_type'],
+                    error_text=data['error_text']
+                )
+                new_error.save()
+                print(new_error.pk)
+        except:
+            return False
 
         return True
 
