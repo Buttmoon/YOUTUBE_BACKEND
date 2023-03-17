@@ -46,8 +46,13 @@ def stop_video(request):
     setattr(video, 'status', 'ON_STOP')
     video.save()
     machine = Machine.objects.get(pk=video.machine)
+    value = 0
+    if video.threads > 0:
+        value = machine.in_use-video.threads
+    else:
+        value = machine.in_use
     Machine.objects.filter(pk=video.machine).update(
-        in_use=machine.in_use-video.threads,
+        in_use=value,
         is_full=False
     )
     InWork.objects.filter(video=video.pk).delete()
