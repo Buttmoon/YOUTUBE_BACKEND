@@ -21,7 +21,8 @@ class VideoDataSerializer(serializers.ModelSerializer):
                     views=data['views'],
                     threads=data['threads'],
                     comment=data['comment'],
-                    machine=item
+                    machine=item,
+                    created_by=data['user']
                 )
                 if item.max_threads - 1 == item.in_use + data['threads']:
                     is_full = True

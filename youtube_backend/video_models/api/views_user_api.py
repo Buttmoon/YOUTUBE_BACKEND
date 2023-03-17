@@ -89,10 +89,12 @@ def update_video(request):
     ),
 )
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def add_video(request):
     new_video = request.data
-
+    user = User.objects.get(username=request.user)
     new_video['tag_for_search'] = new_video['main_tag']
+    new_video['created_by'] = user
     check = VideoData.objects.filter(video_url=new_video['video_url'])
 
     if len(check) != 0:
