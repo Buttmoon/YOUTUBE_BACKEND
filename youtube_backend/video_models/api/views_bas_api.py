@@ -79,6 +79,7 @@ def set_data_video_threads(request):
             continue
         if data.split(':')[0] == '0':
             continue
+        print(data.split(':'))
         video_array = {
             'id': data.split(':')[0],
             'video_title': data.split(':')[1],
