@@ -117,11 +117,21 @@ class ErrorsFromBrowserAutomationStudioSerializer(serializers.ModelSerializer):
                     )
                     new_error.save()
         except:
+            try:
+                new_error = ErrorsFromBrowserAutomationStudio(
+                    machine=data['machine'],
+                    video=data['video'],
+                    error_type='UNKNOWN_ERROR',
+                    error_text=data['error_text']
+                )
+                new_error.save()
+            except:
+                return False
             print("ERRROOR")
             print(str(self.validated_data))
             print("-----")
             print(str(data))
-            return False
+            return True
 
         return True
 
