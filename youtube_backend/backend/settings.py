@@ -27,8 +27,8 @@ SECRET_KEY = 'django-insecure-_f-z1fc!%=@+0&k_*a)mlc^bo^4r6j5%tvea68)oixs_4jc14q
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = ['https://oldi.dev',
-                        'http://oldi.dev', 'https://127.0.0.1', 'http://127.0.0.1']
+CSRF_TRUSTED_ORIGINS = ['https://777drop.com/',
+                        'http://777drop.com/', 'https://127.0.0.1', 'http://127.0.0.1']
 
 
 # Application definition
