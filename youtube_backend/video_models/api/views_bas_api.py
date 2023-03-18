@@ -151,9 +151,6 @@ def on_error(request):
 
     answer = request.data
     answer['video'] = getattr(VideoData.objects.filter(video_title=request.data['video_id']).first(), 'pk')
-    print('error answer')
-    print(answer)
-    print('error answwer')
     serializer = ErrorsFromBrowserAutomationStudioSerializer(data=answer, many=False)
     serializer.is_valid(raise_exception=True)
     serializer.find_one()
@@ -204,7 +201,6 @@ def get_rand_proxy(request):
         )
         proxy = Proxy.objects.filter(in_use=False,
                                      linked_to_machine=machine.pk).order_by('?').first()
-    print(proxy.socket)
     setattr(proxy, 'in_use', True)
     proxy.save()
     return Response({"socket": proxy.socket})

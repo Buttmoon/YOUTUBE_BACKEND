@@ -139,10 +139,6 @@ class ErrorsFromBrowserAutomationStudioSerializer(serializers.ModelSerializer):
                     new_error.save()
             except:
                 return False
-            print("ERRROOR")
-            print(str(self.validated_data))
-            print("-----")
-            print(str(data))
             return True
 
         return True
