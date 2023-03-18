@@ -118,13 +118,25 @@ class ErrorsFromBrowserAutomationStudioSerializer(serializers.ModelSerializer):
                     new_error.save()
         except:
             try:
-                new_error = ErrorsFromBrowserAutomationStudio(
+                check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
                     machine=data['machine'],
                     video=data['video'],
                     error_type='UNKNOWN_ERROR',
-                    error_text=data['error_text']
-                )
-                new_error.save()
+                    error_text=data['error_text'],
+                ).first()
+                if check_error:
+                    curr_count = check_error.number_of_errors
+                    setattr(check_error, 'number_of_errors', curr_count + 1)
+                    setattr(check_error, 'updated_at', timezone.now())
+                    check_error.save()
+                else:
+                    new_error = ErrorsFromBrowserAutomationStudio(
+                        machine=data['machine'],
+                        video=data['video'],
+                        error_type='UNKNOWN_ERROR',
+                        error_text=data['error_text']
+                    )
+                    new_error.save()
             except:
                 return False
             print("ERRROOR")

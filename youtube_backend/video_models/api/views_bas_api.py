@@ -59,7 +59,7 @@ def set_updated_video_data(request):
             machine=machine,
             proxy=proxy,
             video=video,
-            thread_number=int(video_array['thread_number'])
+            thread_number=data.split(':')[9]
         )
     return Response({"result": True}, status=status.HTTP_200_OK)
 
