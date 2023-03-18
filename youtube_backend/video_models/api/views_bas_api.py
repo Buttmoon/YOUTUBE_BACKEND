@@ -75,10 +75,13 @@ def set_data_video_threads(request):
         print(data.split(':'))
         check_if_video_ex = InWork.objects.filter(video=VideoData.objects.get(pk=int(data.split(':')[0])),
                                                   thread_number=int(data.split(':')[9]))
+        print("----")
         if len(check_if_video_ex) > 0:
+            print(data.split(':')[1])
             continue
         if data.split(':')[0] == '0':
             continue
+        print("----")
 
         video_array = {
             'id': data.split(':')[0],
