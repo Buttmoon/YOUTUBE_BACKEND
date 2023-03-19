@@ -136,6 +136,8 @@ def check_view_goal_achieved(request):
     video = VideoData.objects.get(pk=int(request.data['video_id'][0]))
     if video.current_view >= video.views:
         InWork.objects.filter(pk=video.pk).delete()
+        setattr(video, 'status', 'END')
+        video.save()
         return Response({"result": True}, status=status.HTTP_200_OK)
     else:
         return Response({"result": False}, status=status.HTTP_200_OK)
