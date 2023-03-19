@@ -14,7 +14,7 @@ services:
       PRIVATE_KEY: "xX988lOggl0I1ifG"
       PG_DATA: /var/lib/postgres/data
     volumes:
-      - "pgdata:/var/lib/postgres/data"
+      - "./postgres_data:/var/lib/postgresql/data"
     restart: unless-stopped
 
   dev:
@@ -28,7 +28,7 @@ services:
     environment:
       SERVER: 1
     ports:
-      - "30980:9080/tcp"
+      - "127.0.0.1:30980:9080/tcp"
     depends_on:
       - postgres
 volumes:
