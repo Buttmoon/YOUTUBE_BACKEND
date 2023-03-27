@@ -37,7 +37,7 @@ services:
 
   celery:
     container_name: youtube_celery
-    build: ./project
+    build: ./youtube_backend
     command: celery worker --app=core --loglevel=info --logfile=logs/celery.log
     environment:
       - DEBUG=1
