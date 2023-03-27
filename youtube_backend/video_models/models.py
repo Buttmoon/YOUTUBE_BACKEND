@@ -201,9 +201,6 @@ class VideoData(models.Model):
         blank=True,
         null=True
     )
-    views_by_seo = models.IntegerField(
-        default=0
-    )
 
     def __str__(self):
         return self.video_title
