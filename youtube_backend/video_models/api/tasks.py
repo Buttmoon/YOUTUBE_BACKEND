@@ -17,7 +17,9 @@ def create_task(video_url, pk):
 @api_view(['GET'])
 def start_cleaver_search(request, video_id):
     try:
-        video = VideoData.objects.filter(pk=video_id)
+        video = VideoData.objects.get(pk=video_id)
+        setattr(video,'is_cleaver_search', True)
+        video.save()
     except:
         return Response({'result': False, 'msg': 'No such video'})
 
