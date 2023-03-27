@@ -11,5 +11,6 @@ class DataSerializer(serializers.Serializer):
 
 
 class SeoBotSerializer(serializers.Serializer):
+    views = serializers.IntegerField()
     result = serializers.BooleanField()
     data = DataSerializer(many=True)

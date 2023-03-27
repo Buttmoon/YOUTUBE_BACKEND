@@ -41,11 +41,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_celery_results',
     'drf_spectacular',
     'rest_framework_simplejwt.token_blacklist',
     'rest_framework',
     'video_models.apps.VideoModelsConfig',
-    'task.apps.TaskConfig'
 ]
 
 REST_FRAMEWORK = {
@@ -216,3 +216,22 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 REDIS_HOST = 'localhost'
 REDIS_PORT = 6379
+
+# Celery Configuration Options
+CELERY_TIMEZONE = 'Europe/Moscow'
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 30 * 60
+
+
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER", "redis://127.0.0.1:6379/0")
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_BROKER", "redis://127.0.0.1:6379/0")
+#
+# CELERY_CACHE_BACKEND = 'default'
+#
+# # django setting.
+# CACHES = {
+#     'default': {
+#         'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+#         'LOCATION': 'my_cache_table',
+#     }
+# }

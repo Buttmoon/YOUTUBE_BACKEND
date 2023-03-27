@@ -43,6 +43,7 @@ def stop_video(request):
         video = VideoData.objects.get(pk=request.data['video_id'])
     except:
         return Response({"result": False, "Error": "No such video"}, status=status.HTTP_400_BAD_REQUEST)
+
     setattr(video, 'status', 'ON_STOP')
     video.save()
     machine = Machine.objects.get(pk=video.machine)
@@ -69,13 +70,18 @@ def stop_video(request):
     ),
 )
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def update_video(request):
+    user = User.objects.get(username=request.user)
     video = VideoData.objects.get(pk=request.data['video_id'])
-    setattr(video, 'tag_for_search', request.data['main_tag'])
+    if video.tag_for_search != request.data['main_tag']:
+        setattr(video, 'tag_before', video.tag_for_search)
+        setattr(video, 'tag_for_search', request.data['main_tag'])
     setattr(video, 'tags_array', request.data['tags_array'])
     setattr(video, 'threads', request.data['threads'])
     setattr(video, 'status', 'UPDATED')
     setattr(video, 'comment', request.data['comment'])
+    setattr(video, 'updated_by', user)
     video.save()
 
     return Response({"result": True}, status=status.HTTP_200_OK)

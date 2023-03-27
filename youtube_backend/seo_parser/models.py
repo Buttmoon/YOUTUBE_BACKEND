@@ -17,7 +17,7 @@ class SeoBot:
         self.session = 'sessions/' + session + '.session'
         self.url = url
         self.char_filter = char_filter
-        self.data = []
+        self.data = {}
         self.seo_header = ""
         self.split_string = split_string
 
@@ -55,18 +55,30 @@ class SeoBot:
         tag_list = self.data.split('\n')
         tag_data = []
         tag_seo_object = {}
+        # print(self.seo_header)
+
         seo_views = self.seo_header.split('Views:')[1].split('\n')
-        tag_seo_object['views'] = seo_views[0]
+        views = int(re.sub('\D', '', seo_views[0]))
+        tag_seo_object['views'] = views
+
+        iterator = 0
 
         for tag in tag_list:
+            print(iterator)
             if tag:
                 separated_tag = tag.split('#')
                 tag_data.append({
                     "tag_title": separated_tag[0],
                     "tag_position": int(re.sub('\D', '', separated_tag[1]))
                 })
+                iterator += 1
+
+            if iterator == 3:
+                break
+
         if tag_data is not None:
-            self.data = tag_data
+            tag_seo_object['tags_raiting'] = tag_data
+            self.data = tag_seo_object
 
         VideoData.objects.filter(video_url=self.url).update(bot_status=self.data)
 

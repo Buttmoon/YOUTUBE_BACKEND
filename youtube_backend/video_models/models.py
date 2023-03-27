@@ -184,6 +184,26 @@ class VideoData(models.Model):
         null=True,
         related_name='video_by_user'
     )
+    updated_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name='updated_by_user'
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        blank=True,
+        null=True
+    )
+    tag_before = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    views_by_seo = models.IntegerField(
+        default=0
+    )
 
     def __str__(self):
         return self.video_title

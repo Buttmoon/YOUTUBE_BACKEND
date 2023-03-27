@@ -31,5 +31,21 @@ services:
       - "127.0.0.1:30980:9080/tcp"
     depends_on:
       - postgres
+
+  redis:
+    image: redis:7-alpine
+
+  celery:
+    container_name: youtube_celery
+    build: ./project
+    command: celery worker --app=core --loglevel=info --logfile=logs/celery.log
+    environment:
+      - DEBUG=1
+      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 [::1]
+      - CELERY_BROKER=redis://redis:6379/0
+      - CELERY_BACKEND=redis://redis:6379/0
+    depends_on:
+      - dev
+      - redis
 volumes:
   pgdata:
