@@ -78,7 +78,20 @@ def update_video(request):
         setattr(video, 'tag_before', video.tag_for_search)
         setattr(video, 'tag_for_search', request.data['main_tag'])
     setattr(video, 'tags_array', request.data['tags_array'])
-    setattr(video, 'threads', request.data['threads'])
+    if video.threads != request.data['threads']:
+        machine = Machine.objects.get(pk=video.machine)
+        if video.threads > request.data['threads']:
+            dif = video.threads - request.data['threads']
+            setattr(machine, 'in_use', machine.in_use - dif)
+
+        else:
+            dif = request.data['threads'] - video.threads
+            setattr(machine, 'in_use', machine.in_use + dif)
+        if machine.in_use > machine.max_threads:
+            return Response({"result": False, "mag": "To many threads was setup"}, status=status.HTTP_200_OK)
+        machine.save()
+        setattr(video, 'threads', request.data['threads'])
+
     setattr(video, 'status', 'UPDATED')
     setattr(video, 'comment', request.data['comment'])
     setattr(video, 'updated_by', user)
