@@ -218,3 +218,16 @@ def bas_after_update(request):
     return Response(status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['POST'])
+def current_threads_op_machine(request):
+    machine_license = request.data['license']
+    current_threads_in_bas = request.data['threads']
+    machine = Machine.objects.get(machine_license=machine_license)
+
+
+    return Response({"result": True}, status=status.HTTP_200_OK)

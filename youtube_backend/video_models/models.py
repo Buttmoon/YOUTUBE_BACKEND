@@ -66,6 +66,9 @@ class Machine(models.Model):
         default=uuid.uuid4,
         editable=False
     )
+    in_use_bas = models.IntegerField(
+        default=0
+    )
 
     def __str__(self):
         return f'{self.ip_address}'

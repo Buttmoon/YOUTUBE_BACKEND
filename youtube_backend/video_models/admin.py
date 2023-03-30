@@ -8,7 +8,7 @@ from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
 
 @admin.register(Machine)
 class MachineAdmin(admin.ModelAdmin):
-    list_display = ["ip_address", "is_active", "pay_date", "is_full"]
+    list_display = ["ip_address", "is_active", "pay_date", "is_full", 'in_use_bas']
 
 
 @admin.register(VideoData)
