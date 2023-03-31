@@ -5,7 +5,8 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer
+from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer, \
+    VideoTitlesSerializer
 from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint
 
 
@@ -214,7 +215,7 @@ def get_rand_proxy(request):
     ),
 )
 @api_view(['POST'])
-def current_threads_op_machine(request):
+def current_threads_on_machine(request):
     machine_license = request.data['license']
     current_threads_in_bas = request.data['threads']
     machine = Machine.objects.get(machine_license=machine_license)
@@ -223,6 +224,23 @@ def current_threads_op_machine(request):
 
     return Response({"result": True}, status=status.HTTP_200_OK)
 
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['POST'])
+def check_active_video(request):
+    machine_license = request.data['license']
+    machine = Machine.objects.get(machine_license=machine_license)
+    videos = VideoData.objects.filter(machine=machine.pk, status='IN_PROGRES')
+    video_ids = []
+    for video in videos:
+        video_ids.append({"tag": video.video_title})
+
+    serializer = VideoTitlesSerializer(video_ids, many=True)
+
+    return Response({"result": True, "data": serializer.data}, status=status.HTTP_200_OK)
 
 # @extend_schema_view(
 #     post=extend_schema(

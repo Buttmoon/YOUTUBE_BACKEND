@@ -236,3 +236,7 @@ class IncreasePayDateSerializer(serializers.Serializer):
 class ProxyListSerializers(serializers.Serializer):
     machine = serializers.CharField()
     proxy_list = serializers.CharField()
+
+
+class VideoTitlesSerializer(serializers.Serializer):
+    tag = serializers.CharField()
