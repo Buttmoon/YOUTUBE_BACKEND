@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/v1/', include('video_models.api.urls_user')),
     path('api/v1/', include('video_models.api.urls_bas')),
     path('api/v1/',  include('video_models.api.urls_tasks')),
+    path('api/admin/',  include('video_models.api.urls_admin')),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path("tasks/", run_task, name="run_task"),
