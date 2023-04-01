@@ -14,7 +14,7 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
         description='BAS конфигурация',
     ),
 )
-@api_view(['POST'])
+@api_view(['GET'])
 def set_all_to_new(request):
     VideoData.objects.filter('IN_PROGRES').update('NEW')
     VideoData.objects.filter('UPDATED').update('NEW')
