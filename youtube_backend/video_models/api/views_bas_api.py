@@ -249,7 +249,7 @@ def check_active_video(request, machine_license):
 @api_view(['GET'])
 def check_no_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
-    videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'),  machine=machine.pk)
+    videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'), ~Q(status='NEW'), machine=machine.pk)
     video_ids = []
     for video in videos:
         video_ids.append({"tag": video.video_title})
