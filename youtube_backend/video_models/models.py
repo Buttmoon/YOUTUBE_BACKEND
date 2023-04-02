@@ -119,7 +119,7 @@ class VideoData(models.Model):
     class StatusModel(models.TextChoices):
         NEW = 'NEW', _('Новая')
         IN_PROCESSING = 'IN_PROCESSING', _('В обработке')
-        IN_PROGRES = 'IN_PROGRES', _('В роботе')
+        IN_PROGRES = 'IN_PROGRES', _('В работе')
         END = 'END', _('Закончена')
         UPDATED = 'UPDATED', _('Обновлен')
         ON_STOP = 'ON_STOP', _('Остановлен пользователем')

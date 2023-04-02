@@ -229,9 +229,8 @@ def current_threads_on_machine(request):
         description='BAS конфигурация',
     ),
 )
-@api_view(['POST'])
-def check_active_video(request):
-    machine_license = request.data['license']
+@api_view(['GET'])
+def check_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
     videos = VideoData.objects.filter(machine=machine.pk, status='IN_PROGRES')
     video_ids = []

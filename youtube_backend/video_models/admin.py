@@ -13,9 +13,9 @@ class MachineAdmin(admin.ModelAdmin):
 
 @admin.register(VideoData)
 class VideoDataAdmin(admin.ModelAdmin):
-    search_fields = ['video_title', 'video_url']
+    search_fields = ['video_title', 'video_url', ',machine__pk']
     list_display = ['video_title', 'video_url', 'created_by', 'views', 'current_view',
-                    'threads', 'status', 'created_at']
+                    'threads', 'status', 'created_at', 'machine']
 
 
 @admin.register(Proxy)
