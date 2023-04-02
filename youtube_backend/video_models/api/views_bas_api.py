@@ -9,7 +9,6 @@ from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserA
     VideoTitlesSerializer
 from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint
 
-
 @extend_schema_view(
     post=extend_schema(
         description='BAS конфигурация',
@@ -241,6 +240,23 @@ def check_active_video(request, machine_license):
 
     return Response({"result": True, "data": serializer.data}, status=status.HTTP_200_OK)
 
+
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['GET'])
+def check_no_active_video(request, machine_license):
+    machine = Machine.objects.get(machine_license=machine_license)
+    videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'),  machine=machine.pk)
+    video_ids = []
+    for video in videos:
+        video_ids.append({"tag": video.video_title})
+
+    serializer = VideoTitlesSerializer(video_ids, many=True)
+
+    return Response({"result": True, "data": serializer.data}, status=status.HTTP_200_OK)
 # @extend_schema_view(
 #     post=extend_schema(
 #         description='BAS конфигурация',
