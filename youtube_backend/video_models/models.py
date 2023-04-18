@@ -72,6 +72,9 @@ class Machine(models.Model):
     is_acc_machine = models.BooleanField(
         default=False
     )
+    acc_on_machine = models.IntegerField(
+        default=0
+    )
 
     def __str__(self):
         return f'{self.ip_address}'

@@ -268,7 +268,7 @@ def set_proxy_false(request):
     ),
 )
 @api_view(['POST'])
-def set_account_upper(request):
+def set_account_to_video(request):
     video_pk = request.data['id']
     try:
         video = VideoData.objects.get(pk=video_pk)

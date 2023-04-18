@@ -16,6 +16,7 @@ urlpatterns = [
     path('get_user_data/', views_user_api.get_user_data),
     path('upload_file/', views_user_api.FileUploadView.as_view()),
     path('set_proxy_false/', views_user_api.set_proxy_false),
+    path('set_account_to_video/', views_user_api.set_account_to_video),
     path('remove_proxy/', views_user_api.remove_proxy),
 ]
 
