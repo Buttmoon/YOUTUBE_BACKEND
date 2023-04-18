@@ -273,6 +273,7 @@ def set_account_to_video(request):
     try:
         video = VideoData.objects.get(pk=video_pk)
         setattr(video, 'is_acc', True)
+        setattr(video, 'acc_status', 'NEW')
         video.save()
     except:
         return Response({"result": False, "msg": "No such video"})

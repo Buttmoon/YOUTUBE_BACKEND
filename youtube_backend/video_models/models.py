@@ -151,6 +151,11 @@ class VideoData(models.Model):
     use_acc = models.IntegerField(
         default=0
     )
+    acc_status = models.CharField(
+        choices=StatusModel.choices,
+        default=StatusModel.ON_STOP,
+        max_length=20
+    )
     tag_for_search = models.CharField(
         max_length=255
     )

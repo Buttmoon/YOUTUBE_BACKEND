@@ -257,17 +257,52 @@ def check_no_active_video(request, machine_license):
     serializer = VideoTitlesSerializer(video_ids, many=True)
 
     return Response({"result": True, "data": serializer.data}, status=status.HTTP_200_OK)
-# @extend_schema_view(
-#     post=extend_schema(
-#         description='BAS конфигурация',
-#     ),
-# )
-# @api_view(['POST'])
-# def bas_get_all_video_for_machine(request):
-#     machine_license = request.data['license']
-#     current_threads_in_bas = request.data['threads']
-#     machine = Machine.objects.get(machine_license=machine_license)
-#     setattr(machine, 'in_use_bas', current_threads_in_bas)
-#     machine.save()
-#
-#     return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['GET'])
+def get_acc_video(request, machine_license):
+    try:
+        machine = Machine.objects.get(machine_license=machine_license)
+    except:
+        return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
+
+    queryset = VideoData.objects.filter(status='NEW', is_acc=True).first()
+    serializer = VideoDataSerializer(queryset, many=False)
+    setattr(queryset, 'acc_status', 'IN_PROGRES')
+    queryset.save()
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['POST'])
+def up_acc_view(request, machine_license):
+    try:
+        machine = Machine.objects.get(machine_license=machine_license)
+        video = VideoData.objects.get(video_title=request.data['tag'])
+    except:
+        return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
+    video_tag = request.data['tag']
+    views = video.use_acc+1
+    sts = "OK"
+    if views >= machine.acc_on_machine:
+        VideoData.objects.filter(video_title=video_tag).update(
+            use_acc=views,
+            acc_status='END'
+        )
+        sts = 'END'
+    else:
+        VideoData.objects.filter(video_title=video_tag).update(
+            use_acc=views
+        )
+
+    return Response({"result": True, 'status': sts}, status=status.HTTP_200_OK)

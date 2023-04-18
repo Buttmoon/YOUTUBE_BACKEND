@@ -14,6 +14,7 @@ urlpatterns = [
     path('get_rand_proxy/', views_bas_api.get_rand_proxy),
     path('current_threads_on_machine/', views_bas_api.current_threads_on_machine),
     path('check_active_video/<machine_license>/', views_bas_api.check_active_video),
-    path('check_no_active_video/<machine_license>/', views_bas_api.check_no_active_video),
+    path('get_acc_video/<machine_license>/', views_bas_api.check_no_active_video),
+    path('up_acc_view/<machine_license>/', views_bas_api.check_no_active_video),
 ]
 
