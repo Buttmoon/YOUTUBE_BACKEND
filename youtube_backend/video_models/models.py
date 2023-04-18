@@ -69,6 +69,9 @@ class Machine(models.Model):
     in_use_bas = models.IntegerField(
         default=0
     )
+    is_acc_machine = models.BooleanField(
+        default=False
+    )
 
     def __str__(self):
         return f'{self.ip_address}'
@@ -138,6 +141,12 @@ class VideoData(models.Model):
         max_length=255,
         blank=True,
         null=True
+    )
+    is_acc = models.BooleanField(
+        default=False
+    )
+    use_acc = models.IntegerField(
+        default=0
     )
     tag_for_search = models.CharField(
         max_length=255

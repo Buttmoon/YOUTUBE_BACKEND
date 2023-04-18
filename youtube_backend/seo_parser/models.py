@@ -46,7 +46,7 @@ class SeoBot:
 
                 await client.run_until_disconnected()
         except Exception as ex:
-            await client.disconnect()
+            # await client.disconnect()
             print(f"Telegram error: {ex}")
             return False
         return True

@@ -240,3 +240,7 @@ class ProxyListSerializers(serializers.Serializer):
 
 class VideoTitlesSerializer(serializers.Serializer):
     tag = serializers.CharField()
+
+
+class VideoDataIdSerializer(serializers.Serializer):
+    id = serializers.IntegerField()

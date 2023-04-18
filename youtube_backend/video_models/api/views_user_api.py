@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
-    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse
+    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, VideoDataIdSerializer
 from ..models import VideoData, InWork, Machine, UserProfile, Proxy
 
 
@@ -258,3 +258,23 @@ def set_proxy_false(request):
         in_use=False
     )
     return Response({"result": True})
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Включить продвижение через аккаунт',
+        request=VideoDataIdSerializer,
+        responses=ResultTrueForSwagger
+    ),
+)
+@api_view(['POST'])
+def set_account_upper(request):
+    video_pk = request.data['id']
+    try:
+        video = VideoData.objects.get(pk=video_pk)
+        setattr(video, 'is_acc', True)
+        video.save()
+    except:
+        return Response({"result": False, "msg": "No such video"})
+
+    return Response({"result": True}, status=status.HTTP_200_OK)
