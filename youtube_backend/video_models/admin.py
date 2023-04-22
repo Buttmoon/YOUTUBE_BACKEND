@@ -13,7 +13,7 @@ class MachineAdmin(admin.ModelAdmin):
 
 @admin.register(VideoData)
 class VideoDataAdmin(admin.ModelAdmin):
-    search_fields = ['video_title', 'video_url']
+    search_fields = ['video_title', 'video_url', "is_acc", "acc_status"]
     list_display = ['video_title', 'video_url', 'created_by', 'views', 'current_view',
                     'threads', 'status', 'created_at', 'machine']
 
