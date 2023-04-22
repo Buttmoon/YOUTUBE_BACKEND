@@ -23,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
-    command: bash -c "python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:9080"
+    command: bash -c "python manage.py migrate && python manage.py runserver 0.0.0.0:9080"
     restart: unless-stopped
     environment:
       SERVER: 1
