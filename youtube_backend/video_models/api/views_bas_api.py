@@ -310,3 +310,22 @@ def up_acc_view(request, machine_license):
         )
 
     return Response({"result": True, 'status': sts}, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='BAS конфигурация',
+    ),
+)
+@api_view(['GET'])
+def get_machine_command_status(request, machine_license):
+    try:
+        machine = Machine.objects.get(machine_license=machine_license)
+    except:
+        return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
+    if machine.command_status == 'SERVICE':
+        setattr(machine, 'command_status', 'WORK')
+        machine.save()
+        return Response({"result": True, 'status': 'CLEAR_ALL_THREADS'}, status=status.HTTP_200_OK)
+
+    return Response({"result": True, 'status': 'WORK'}, status=status.HTTP_200_OK)

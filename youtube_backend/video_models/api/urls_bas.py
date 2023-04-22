@@ -17,5 +17,6 @@ urlpatterns = [
     path('check_no_active_video/<machine_license>/', views_bas_api.check_active_video),
     path('get_acc_video/<machine_license>/', views_bas_api.get_acc_video),
     path('up_acc_view/<machine_license>/', views_bas_api.up_acc_view),
+    path('get_machine_command_status/<machine_license>/', views_bas_api.get_machine_command_status),
 ]
 

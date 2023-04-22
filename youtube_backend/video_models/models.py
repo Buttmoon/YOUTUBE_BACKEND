@@ -33,6 +33,12 @@ class UserProfile(models.Model):
 
 
 class Machine(models.Model):
+    class CommandStatus(models.TextChoices):
+        WORK = 'WORK', _('Машина в работе')
+        SERVICE = 'SERVICE', _('На обслуживании')
+        STOP = 'STOP', _('Остановленна')
+        ACCOUNT = 'ACCOUNT', _('Мащина под аккаунты')
+
     ip_address = models.CharField(
         primary_key=True,
         unique=True,
@@ -74,6 +80,11 @@ class Machine(models.Model):
     )
     acc_on_machine = models.IntegerField(
         default=0
+    )
+    command_status = models.CharField(
+        max_length=30,
+        choices=CommandStatus.choices,
+        default=CommandStatus.WORK
     )
 
     def __str__(self):

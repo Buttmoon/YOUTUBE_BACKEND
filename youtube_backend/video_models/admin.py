@@ -8,12 +8,13 @@ from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
 
 @admin.register(Machine)
 class MachineAdmin(admin.ModelAdmin):
-    list_display = ["ip_address", "is_active", "pay_date", "is_full", 'in_use_bas']
+    list_display = ["ip_address", "is_active", "pay_date", "is_full", 'in_use_bas', 'command_status']
 
 
 @admin.register(VideoData)
 class VideoDataAdmin(admin.ModelAdmin):
-    search_fields = ['video_title', 'video_url', "is_acc", "acc_status"]
+    search_fields = ['video_title', 'video_url', "is_acc"]
+    list_filter = ['machine', "acc_status"]
     list_display = ['video_title', 'video_url', 'created_by', 'views', 'current_view',
                     'threads', 'status', 'created_at', 'machine']
 
