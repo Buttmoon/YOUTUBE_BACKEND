@@ -35,4 +35,9 @@ class Migration(migrations.Migration):
             name='is_acc',
             field=models.IntegerField(default=0),
         ),
+        migrations.AddField(
+            model_name='videodata',
+            name='use_acc',
+            field=models.IntegerField(default=0),
+        ),
     ]
