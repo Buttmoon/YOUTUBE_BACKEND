@@ -278,9 +278,9 @@ def get_acc_video(request, machine_license):
         setattr(queryset, 'acc_status', 'IN_PROGRES')
         queryset.save()
     except:
-        return Response({"result": False, "mag": "No acc video"}, status=status.HTTP_200_OK)
+        return Response({"result": False, "mag": "No acc video", "data": dict(queryset)}, status=status.HTTP_200_OK)
 
-    return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response([serializer.data], status=status.HTTP_200_OK)
 
 
 @extend_schema_view(
