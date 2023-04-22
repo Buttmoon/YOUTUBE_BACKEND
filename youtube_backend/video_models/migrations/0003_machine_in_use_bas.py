@@ -20,12 +20,12 @@ class Migration(migrations.Migration):
             name='acc_on_machine',
             field=models.IntegerField(default=0),
         ),
-         migrations.AddField(
+        migrations.AddField(
             model_name='machine',
             name='is_acc_machine',
             field=models.IntegerField(default=0),
         ),
-         migrations.AddField(
+        migrations.AddField(
             model_name='videodata',
             name='acc_status',
             field=models.IntegerField(default=0),
