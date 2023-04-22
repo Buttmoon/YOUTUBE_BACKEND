@@ -272,7 +272,9 @@ def get_acc_video(request, machine_license):
     except:
         return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
 
-    queryset = VideoData.objects.filter(status='NEW', is_acc=True).first()
+    queryset = VideoData.objects.filter(acc_status='NEW', is_acc=True).first()
+    if queryset is []:
+        return Response({"result": False, "mag": "No acc video"}, status=status.HTTP_200_OK)
     serializer = VideoDataSerializer(queryset, many=False)
     setattr(queryset, 'acc_status', 'IN_PROGRES')
     queryset.save()
