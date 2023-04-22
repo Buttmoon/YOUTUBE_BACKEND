@@ -23,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
-    command: bash -c "python manage.py runserver 0.0.0.0:9080"
+    command: bash -c "python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:9080"
     restart: unless-stopped
     environment:
       SERVER: 1
@@ -35,17 +35,5 @@ services:
   redis:
     image: redis:7-alpine
 
-  celery:
-    container_name: youtube_celery
-    build: ./youtube_backend
-    command: celery worker --app=core --loglevel=info --logfile=logs/celery.log
-    environment:
-      - DEBUG=1
-      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 [::1]
-      - CELERY_BROKER=redis://redis:6379/0
-      - CELERY_BACKEND=redis://redis:6379/0
-    depends_on:
-      - dev
-      - redis
 volumes:
   pgdata:
