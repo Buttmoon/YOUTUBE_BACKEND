@@ -41,6 +41,6 @@ def set_account_to_new(request):
 def re_setup_machine(request):
     VideoData.objects.filter(status='IN_PROGRES').update(status='NEW')
     VideoData.objects.filter(status='UPDATED').update(status='NEW')
-    Machine.objects.filter(command_status='WORK', is_acc_machine=False).updete(command_status='SERVICE')
+    Machine.objects.filter(command_status='WORK', is_acc_machine=False).update(command_status='SERVICE')
 
     return Response({"result": True}, status=status.HTTP_200_OK)
