@@ -9,4 +9,8 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
+  <component name="PackageRequirementsSettings">
+    <option name="requirementsPath" value="C:\Users\Lonokill\PycharmProjects\youtube_backend\requirements.txt" />
+    <option name="modifyBaseFiles" value="true" />
+  </component>
 </module>

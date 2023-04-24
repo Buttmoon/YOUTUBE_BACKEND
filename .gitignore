@@ -2,3 +2,4 @@ venv/
 .idea/
 .postgres_data
 postgres_data/
+youtube_backend/.env
