@@ -30,6 +30,7 @@ class ProxyAdmin(admin.ModelAdmin):
 @admin.register(InWork)
 class InWorkAdmin(admin.ModelAdmin):
     search_fields = ['video__video_title', 'video__video_url']
+    list_filter = ['machine', 'video__video_title']
     list_display = ['machine', 'video', 'thread_number']
 
 
