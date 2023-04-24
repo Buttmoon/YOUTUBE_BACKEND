@@ -9,10 +9,13 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
+from distutils.util import strtobool
+
+from dotenv import load_dotenv
 import os
 from datetime import timedelta
 from pathlib import Path
-
+load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,14 +24,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_f-z1fc!%=@+0&k_*a)mlc^bo^4r6j5%tvea68)oixs_4jc14q'
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = bool(strtobool(os.getenv('DJANGO_DEBUG', 'True')))
 
-ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = ['https://777drop.com',
-                        'http://777drop.com', 'https://127.0.0.1', 'http://127.0.0.1']
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS").split(',')
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
 
 
 # Application definition
@@ -42,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_celery_results',
+    'case.apps.CaseConfig',
     'drf_spectacular',
     'rest_framework_simplejwt.token_blacklist',
     'rest_framework',
@@ -58,14 +61,15 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'YouTube BAS API',
-    'DESCRIPTION': 'Shame for youtube api',
-    'VERSION': '0.0.1',
+    'DESCRIPTION': 'Scheme for youtube api',
+    'VERSION': '0.0.2',
     'SERVE_INCLUDE_SCHEMA': False,
     # OTHER SETTINGS
 }
 
 
-DJANGO_ALLOW_ASYNC_UNSAFE=True
+DJANGO_ALLOW_ASYNC_UNSAFE = bool(strtobool(os.getenv('DJANGO_ALLOW_ASYNC_UNSAFE', 'False')))
+
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=165),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=90),
@@ -158,31 +162,30 @@ PASSWORD_HASHERS = [
     'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
 ]
 
-try:
-    if os.environ["SERVER"]:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.postgresql',
-                'NAME': 'youtube_db',
-                'USER': 'youtube_user',
-                'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
-                # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
-                'HOST': 'postgres',
-                'PORT': '5432'
-            }
-        }
-except:
+if bool(strtobool(os.getenv('SERVER', 'False'))):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'youtube_db',
             'USER': 'youtube_user',
             'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
-            # 'PASSWORD': 'Xz54%y9J5zkNcnE@XP&y5ly',
+            'HOST': 'postgres',
+            'PORT': '5432'
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'youtube_db',
+            'USER': 'youtube_user',
+            'PASSWORD': 'Xz54%y9J5zkNcnE@XPy5ly',
             'HOST': 'localhost',
             'PORT': '5432'
         }
     }
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
@@ -211,27 +214,22 @@ STATIC_URL = '/django_static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = bool(strtobool(os.getenv('CORS_ALLOW_ALL_ORIGINS', 'True')))
 
 
-REDIS_HOST = 'localhost'
-REDIS_PORT = 6379
+REDIS_HOST = os.getenv('REDIS_HOST')
+REDIS_PORT = os.getenv('REDIS_PORT')
 
 # Celery Configuration Options
 CELERY_TIMEZONE = 'Europe/Moscow'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60
-
-
-CELERY_BROKER_URL = os.environ.get("CELERY_BROKER", "redis://redis:6379/0")
-CELERY_RESULT_BACKEND = os.environ.get("CELERY_BROKER", "redis://redis:6379/0")
-#
-# CELERY_CACHE_BACKEND = 'default'
-#
-# # django setting.
-# CACHES = {
-#     'default': {
-#         'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
-#         'LOCATION': 'my_cache_table',
-#     }
-# }
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER", "redis://redis:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_BROKER", "redis://redis:6379/0")
+CELERY_CACHE_BACKEND = os.getenv("CELERY_CACHE_BACKEND", "default")
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'my_cache_table',
+    }
+}
