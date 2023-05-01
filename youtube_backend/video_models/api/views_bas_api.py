@@ -53,14 +53,15 @@ def set_updated_video_data(request):
         video = VideoData.objects.get(pk=int(video_array['id']))
         machine = Machine.objects.get(pk=video.machine)
         proxy = Proxy.objects.filter(is_active=True).first()
-        setattr(video, 'status', 'IN_PROGRES')
-        video.save()
-        InWork.objects.create(
-            machine=machine,
-            proxy=proxy,
-            video=video,
-            thread_number=data.split(':')[9]
-        )
+        if video.status not in ['END', 'ON_STOP']:
+            setattr(video, 'status', 'IN_PROGRES')
+            video.save()
+            InWork.objects.create(
+                machine=machine,
+                proxy=proxy,
+                video=video,
+                thread_number=data.split(':')[9]
+            )
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -95,16 +96,17 @@ def set_data_video_threads(request):
             'thread_number': data.split(':')[9]
         }
         video = VideoData.objects.get(pk=int(video_array['id']))
-        setattr(video, 'status', 'IN_PROGRES')
-        # machine = Machine.objects.get(pk=video.machine)
-        proxy = Proxy.objects.filter(is_active=True).first()
-        video.save()
-        InWork.objects.create(
-            machine=video.machine,
-            video=video,
-            proxy=proxy,
-            thread_number=int(video_array['thread_number'])
-        )
+        if video.status not in ['END', 'ON_STOP']:
+            setattr(video, 'status', 'IN_PROGRES')
+            # machine = Machine.objects.get(pk=video.machine)
+            proxy = Proxy.objects.filter(is_active=True).first()
+            video.save()
+            InWork.objects.create(
+                machine=video.machine,
+                video=video,
+                proxy=proxy,
+                thread_number=int(video_array['thread_number'])
+            )
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 

@@ -345,3 +345,18 @@ class BASFingerprint(models.Model):
     created_at = models.DateField(
         default=datetime.datetime.now
     )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
