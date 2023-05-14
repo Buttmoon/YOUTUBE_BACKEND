@@ -69,8 +69,7 @@ class Machine(models.Model):
         blank=True
     )
     machine_license = models.UUIDField(
-        default=uuid.uuid4,
-        editable=False
+        default=uuid.uuid4
     )
     in_use_bas = models.IntegerField(
         default=0
