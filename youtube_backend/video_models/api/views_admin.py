@@ -44,3 +44,4 @@ def re_setup_machine(request):
     Machine.objects.filter(command_status='WORK', is_acc_machine=False).update(command_status='SERVICE')
 
     return Response({"result": True}, status=status.HTTP_200_OK)
+

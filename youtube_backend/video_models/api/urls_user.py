@@ -2,7 +2,6 @@ from django.urls import path
 from . import views_user_api
 from seo_parser import parse_data_view
 
-
 urlpatterns = [
     path('get_all_video/', views_user_api.get_all_video),
     path('stop_video/', views_user_api.stop_video),
@@ -18,5 +17,8 @@ urlpatterns = [
     path('set_proxy_false/', views_user_api.set_proxy_false),
     path('set_account_to_video/', views_user_api.set_account_to_video),
     path('remove_proxy/', views_user_api.remove_proxy),
+    path('set_video_filter/<video_id>/', views_user_api.set_video_filter),
+    # ticket
+    path("create_ticket/", views_user_api.create_ticket),
+    path("get_tickets/", views_user_api.get_tickets)
 ]
-

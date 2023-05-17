@@ -48,6 +48,10 @@ class Machine(models.Model):
         null=True,
         blank=True
     )
+    pas = models.TextField(
+        blank=True,
+        null=True
+    )
     is_active = models.BooleanField(
         default=True
     )
@@ -76,6 +80,15 @@ class Machine(models.Model):
     )
     is_acc_machine = models.BooleanField(
         default=False
+    )
+    is_client_machine = models.BooleanField(
+        default=False
+    )
+    client = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
     )
     acc_on_machine = models.IntegerField(
         default=0
@@ -139,6 +152,7 @@ class VideoData(models.Model):
         END = 'END', _('Закончена')
         UPDATED = 'UPDATED', _('Обновлен')
         ON_STOP = 'ON_STOP', _('Остановлен пользователем')
+        FILTER = 'FILTER', _('Включение/Отключение фильтрации')
 
     machine = models.ForeignKey(
         Machine,
@@ -195,7 +209,7 @@ class VideoData(models.Model):
         max_length=20
     )
     search_by_filter = models.BooleanField(
-        default=True
+        default=False
     )
     created_at = models.DateField(
         default=datetime.datetime.today
@@ -213,6 +227,9 @@ class VideoData(models.Model):
         blank=True,
         null=True,
         related_name='video_by_user'
+    )
+    video_on_client_machine = models.BooleanField(
+        default=False
     )
     updated_by = models.ForeignKey(
         User,
@@ -346,16 +363,105 @@ class BASFingerprint(models.Model):
     )
 
 
+class FilterData(models.Model):
+    video = models.OneToOneField(
+        VideoData,
+        on_delete=models.CASCADE
+    )
+    add_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='filter_added'
+    )
+    update_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='filter_updated'
+    )
+    is_active = models.BooleanField(
+        default=True
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+    time_start = models.TimeField(
+        auto_now=True
+    )
+    time_end = models.TimeField(
+        null=True,
+        blank=True
+    )
 
 
+class ClientUser(models.Model):
+    name = models.CharField(
+        max_length=255
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+    contact_filed = models.TextField(
+        blank=True,
+        null=True
+    )
+    machine = models.ForeignKey(
+        Machine,
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE
+    )
+    is_active = models.BooleanField(
+        default=True
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
 
+class ClientTicket(models.Model):
+    class StatusModel(models.TextChoices):
+        NEW = 'NEW', _('Новая')
+        IN_PROGRES = 'IN_PROGRES', _('В работе')
+        END = 'END', _('Закончена')
 
-
-
-
-
-
-
+    client = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+    title = models.CharField(
+        max_length=255
+    )
+    message = models.TextField()
+    contact_data = models.TextField()
+    site_answer = models.TextField(
+        blank=True,
+        null=True
+    )
+    status = models.CharField(
+        max_length=30,
+        choices=StatusModel.choices,
+        default=StatusModel.NEW
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        blank=True,
+        null=True,
+        editable=True
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        blank=True,
+        null=True,
+        editable=True
+    )
 
 

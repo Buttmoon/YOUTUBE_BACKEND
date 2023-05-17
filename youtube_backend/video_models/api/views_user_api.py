@@ -1,3 +1,4 @@
+import datetime
 import os
 
 from django.contrib.auth.models import User
@@ -11,8 +12,9 @@ from rest_framework.response import Response
 from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
-    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, VideoDataIdSerializer
-from ..models import VideoData, InWork, Machine, UserProfile, Proxy
+    IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, VideoDataIdSerializer, \
+    ClientTicketSerializer, ClientTicketResponse
+from ..models import VideoData, InWork, Machine, UserProfile, Proxy, FilterData, ClientUser, ClientTicket
 
 
 # client part
@@ -23,8 +25,18 @@ from ..models import VideoData, InWork, Machine, UserProfile, Proxy
     ),
 )
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def get_all_video(request):
-    queryset = VideoData.objects.all()
+    user = User.objects.get(username=request.user)
+    try:
+        client_machine = ClientUser.objects.get(user=user).machine
+        queryset = VideoData.objects.filter(machine=client_machine, video_on_client_machine=True)
+        serializer = GetRequestVideoDataSerializer(queryset, many=True)
+        return Response({"result": serializer.data}, status=status.HTTP_200_OK)
+    except:
+        pass
+
+    queryset = VideoData.objects.filter(video_on_client_machine=False)
     serializer = GetRequestVideoDataSerializer(queryset, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
 
@@ -37,8 +49,8 @@ def get_all_video(request):
     ),
 )
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def stop_video(request):
-
     try:
         video = VideoData.objects.get(pk=request.data['video_id'])
     except:
@@ -49,7 +61,7 @@ def stop_video(request):
     machine = Machine.objects.get(pk=video.machine)
     value = 0
     if video.threads > 0:
-        value = machine.in_use-video.threads
+        value = machine.in_use - video.threads
     else:
         value = machine.in_use
     Machine.objects.filter(pk=video.machine).update(
@@ -74,6 +86,7 @@ def stop_video(request):
 def update_video(request):
     user = User.objects.get(username=request.user)
     video = VideoData.objects.get(pk=request.data['video_id'])
+
     if video.tag_for_search != request.data['main_tag']:
         setattr(video, 'tag_before', video.tag_for_search)
         setattr(video, 'tag_for_search', request.data['main_tag'])
@@ -112,6 +125,19 @@ def update_video(request):
 def add_video(request):
     new_video = request.data
     user = User.objects.get(username=request.user)
+    try:
+        client_machine = ClientUser.objects.get(user=user).machine
+        new_video['tag_for_search'] = new_video['main_tag']
+        new_video['created_by'] = user.pk
+        serializer = VideoDataSerializer(data=new_video, many=False)
+        serializer.is_valid(raise_exception=True)
+        if serializer.client_create(client_machine.pk):
+            return Response({"result": True}, status=status.HTTP_200_OK)
+        else:
+            return Response({"result": False, "msg": "Not enough free threads"})
+    except:
+        pass
+
     new_video['tag_for_search'] = new_video['main_tag']
     new_video['created_by'] = user.pk
     check = VideoData.objects.filter(video_url=new_video['video_url'])
@@ -196,7 +222,6 @@ def increase_pay_day(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_user_data(request):
-
     user = User.objects.get(username=request.user)
 
     # return Response({"res": user.pk}, status=status.HTTP_200_OK)
@@ -214,11 +239,11 @@ class FileUploadView(views.APIView):
             return Response({"result": False, "Error": "Empty content"})
         file = request.data['file']
         if str(file).endswith('.txt'):
-            with open(file.name,  'wb+') as destination:
+            with open(file.name, 'wb+') as destination:
                 for chunk in file.chunks():
                     destination.write(chunk)
             machine = ""
-            with open(file.name,  'r') as destination:
+            with open(file.name, 'r') as destination:
                 for line in destination:
                     if line.startswith('server'):
                         socket = line.split('=')[1]
@@ -279,3 +304,70 @@ def set_account_to_video(request):
         return Response({"result": False, "msg": "No such video"})
 
     return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def set_video_filter(request, video_id):
+    try:
+        video = VideoData.objects.get(pk=video_id)
+    except Exception as ex:
+        return Response({"result": False, "data": {
+            "video_id": video_id,
+            "error": f'{ex}'
+        }})
+    filter_status = not video.search_by_filter
+
+    try:
+        filter_obj = FilterData.objects.get(video=video)
+        setattr(filter_obj, 'update_by', request.user)
+        setattr(filter_obj, 'is_active', filter_status)
+        filter_obj.save()
+    except:
+        filter_obj = FilterData(
+            video=video,
+            is_active=filter_status,
+            add_by=request.user
+        )
+        filter_obj.save()
+
+    setattr(video, "search_by_filter", filter_status)
+    setattr(video, "status", 'FILTER')
+    video.save()
+
+    return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})
+
+
+# client part
+@extend_schema_view(
+    post=extend_schema(
+        description='Создать запрос в поддержку',
+        request=ClientTicketSerializer,
+        responses=ClientTicketResponse
+    ),
+)
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_ticket(request):
+    data = request.data
+    data['client'] = request.user.pk
+    serializer = ClientTicketSerializer(data=data, many=False)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response({"result": True, "data": {"id": serializer.data['id'], "title": serializer.data['title'],
+                                              "status": serializer.data['status']}})
+
+
+@extend_schema_view(
+    get=extend_schema(
+        description='Получить все запросы',
+        responses=ClientTicketSerializer
+    ),
+)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_tickets(request):
+    queryset = ClientTicket.objects.filter(client=request.user.pk).order_by("-updated_at")
+    serializer = ClientTicketSerializer(queryset, many=True)
+
+    return Response(serializer.data)

@@ -1,9 +1,30 @@
 from django.contrib import admin
 from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint
+    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket
 
 
 # Register your models here.
+
+
+@admin.register(ClientTicket)
+class ClientTicketAdmin(admin.ModelAdmin):
+    list_filter = ["status"]
+    search_fields = ["client", "title"]
+    list_display = ["client", "title", "status", "created_at"]
+
+
+@admin.register(ClientUser)
+class FilterDataAdmin(admin.ModelAdmin):
+    search_fields = ["name", "user", "machine"]
+    list_filter = ["is_active"]
+    list_display = ["name", "user", "machine", "is_active"]
+
+
+@admin.register(FilterData)
+class FilterDataAdmin(admin.ModelAdmin):
+    search_fields = ['video__video_title', 'video__video_url']
+    list_filter = ["is_active"]
+    list_display = ["video", "add_by", "is_active", "created_at"]
 
 
 @admin.register(Machine)
