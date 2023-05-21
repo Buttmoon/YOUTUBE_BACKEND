@@ -37,7 +37,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
 
         return False
 
-    def create_classic(self):
+    def create(self):
         machine = Machine.objects.filter(is_full=False, is_active=True, is_client_machine=False).order_by('-in_use')
         data = self.validated_data
         for item in machine:
