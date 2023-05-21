@@ -143,6 +143,12 @@ def add_video(request):
     except:
         pass
 
+    try:
+        ClientUser.objects.get(user=user)
+        return Response({"result": False, "msg": "Some error"})
+    except:
+        pass
+
     new_video['tag_for_search'] = new_video['main_tag']
     new_video['created_by'] = user.pk
     check = VideoData.objects.filter(video_url=new_video['video_url'])
