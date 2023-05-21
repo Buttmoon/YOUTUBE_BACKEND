@@ -129,6 +129,11 @@ def add_video(request):
         client_machine = ClientUser.objects.get(user=user).machine
         new_video['tag_for_search'] = new_video['main_tag']
         new_video['created_by'] = user.pk
+
+        check = VideoData.objects.filter(video_url=new_video['video_url'])
+        if len(check) != 0:
+            return Response({"result": False, "msg": "Already exist"})
+
         serializer = VideoDataSerializer(data=new_video, many=False)
         serializer.is_valid(raise_exception=True)
         if serializer.client_create(client_machine.pk):
@@ -178,11 +183,20 @@ def add_machine(request):
 )
 @api_view(['GET'])
 def get_all_machine(request):
-    queryset = Machine.objects.filter(is_active=True)
+    user = User.objects.get(username=request.user)
+    try:
+        client_machine = ClientUser.objects.get(user=user)
+        queryset = Machine.objects.filter(client=user)
+        serializer = MachineSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    except:
+        pass
+    queryset = Machine.objects.filter(is_active=True, is_client_machine=False)
     serializer = MachineSerializer(queryset, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+# replace this to the admin view
 @extend_schema_view(
     post=extend_schema(
         description='Регистрация машины в системе',
@@ -211,6 +225,7 @@ def increase_pay_day(request):
     serializer.is_valid(raise_exception=True)
     serializer.update()
     return Response({"result": True}, status=status.HTTP_200_OK)
+# ---->
 
 
 @extend_schema_view(
@@ -231,6 +246,7 @@ def get_user_data(request):
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+# replace this to the admin view
 class FileUploadView(views.APIView):
     parser_classes = (MultiPartParser,)
 
@@ -283,11 +299,12 @@ def set_proxy_false(request):
         in_use=False
     )
     return Response({"result": True})
+# --->
 
 
 @extend_schema_view(
     post=extend_schema(
-        description='Включить продвижение через аккаунт',
+        description='Включить/отключить продвижение через аккаунт',
         request=VideoDataIdSerializer,
         responses=ResultTrueForSwagger
     ),
@@ -297,6 +314,12 @@ def set_account_to_video(request):
     video_pk = request.data['id']
     try:
         video = VideoData.objects.get(pk=video_pk)
+        if video.acc_status == 'NEW':
+            setattr(video, 'is_acc', False)
+            setattr(video, 'acc_status', 'ON_STOP')
+            video.save()
+            return Response({"result": True}, status=status.HTTP_200_OK)
+
         setattr(video, 'is_acc', True)
         setattr(video, 'acc_status', 'NEW')
         video.save()
@@ -304,6 +327,7 @@ def set_account_to_video(request):
         return Response({"result": False, "msg": "No such video"})
 
     return Response({"result": True}, status=status.HTTP_200_OK)
+
 
 
 @api_view(["GET"])
