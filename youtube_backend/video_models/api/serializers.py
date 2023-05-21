@@ -37,8 +37,8 @@ class VideoDataSerializer(serializers.ModelSerializer):
 
         return False
 
-    def create(self):
-        machine = Machine.objects.filter(is_full=False, is_active=True).order_by('in_use')
+    def create_classic(self, is_client_machine=False):
+        machine = Machine.objects.filter(is_full=False, is_active=True, is_client_machine=False).order_by('-in_use')
         data = self.validated_data
         for item in machine:
             if data['threads'] < item.max_threads and item.in_use + data['threads'] <= item.max_threads:
@@ -51,6 +51,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
                     threads=data['threads'],
                     comment=data['comment'],
                     machine=item,
+                    is_client_machine=is_client_machine,
                     created_by=data['created_by']
                 )
                 if item.max_threads - 1 <= item.in_use + data['threads']:
