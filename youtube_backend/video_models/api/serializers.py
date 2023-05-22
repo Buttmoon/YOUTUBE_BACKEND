@@ -104,7 +104,12 @@ class ErrorsFromBASSerializer(serializers.ModelSerializer):
 
 class GetRequestVideoDataSerializer(serializers.ModelSerializer):
     video_at_work = InWorkSerializer(many=True, read_only=True)
-    error_to_video = ErrorsFromBASSerializer(many=True, read_only=True, allow_null=True)
+    error_to_video = serializers.SerializerMethodField()
+
+    def filter_error(self, video):
+        qs = ErrorsFromBrowserAutomationStudio.objects.filter(video=video).order_by('updated_at').first()
+        serializer = ErrorsFromBASSerializer(instance=qs, many=False)
+        return serializer.data
 
     class Meta:
         model = VideoData

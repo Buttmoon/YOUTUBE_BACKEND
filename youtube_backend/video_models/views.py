@@ -16,7 +16,7 @@ def create_task(task_type):
 # Create your views here.
 @csrf_exempt
 def run_task(request):
-    if r1equest.POST:
+    if request.POST:
         task_type = request.POST.get("type")
         task = create_task.delay(int(task_type))
         return JsonResponse({"task_id": task.id}, status=202)
