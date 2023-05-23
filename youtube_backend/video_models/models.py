@@ -211,7 +211,7 @@ class VideoData(models.Model):
     search_by_filter = models.BooleanField(
         default=False
     )
-    created_at = models.DateField(
+    created_at = models.DateTimeField(
         default=datetime.datetime.today
     )
     comment = models.TextField(
