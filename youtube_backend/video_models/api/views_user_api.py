@@ -368,6 +368,17 @@ def set_video_filter(request, video_id):
     return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})
 
 
+@api_view(["POST"])
+def get_current_video_data(request, video_title):
+
+    try:
+        queryset = VideoData.objects.get(video_title=video_title)
+        serializer = GetRequestVideoDataSerializer(queryset, many=False)
+    except:
+        return Response({"result": False, "msg": "No such video", "status": status.HTTP_200_OK})
+    return Response({"result": True, "data": serializer.data, "status": status.HTTP_200_OK})
+
+
 # client part
 @extend_schema_view(
     post=extend_schema(
