@@ -368,7 +368,7 @@ def set_video_filter(request, video_id):
     return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})
 
 
-@api_view(["POST"])
+@api_view(["GET"])
 def get_current_video_data(request, video_title):
 
     try:
