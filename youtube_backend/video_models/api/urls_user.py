@@ -18,6 +18,7 @@ urlpatterns = [
     path('set_account_to_video/', views_user_api.set_account_to_video),
     path('remove_proxy/', views_user_api.remove_proxy),
     path('set_video_filter/<video_id>/', views_user_api.set_video_filter),
+    path('get_current_video_data/<video_title>/', views_user_api.get_current_video_data),
     # ticket
     path("create_ticket/", views_user_api.create_ticket),
     path("get_tickets/", views_user_api.get_tickets)
