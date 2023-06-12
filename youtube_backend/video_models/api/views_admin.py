@@ -45,3 +45,16 @@ def re_setup_machine(request):
 
     return Response({"result": True}, status=status.HTTP_200_OK)
 
+
+@api_view(['GET'])
+def send_trigger_to_server(request):
+    Machine.objects.filter(is_active=True).update(
+        command_status='TRIGGER'
+    )
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def clean_videos(request):
+    VideoData.objects.filter(status__in=['ON_STOP', 'END']).delete()
+    return Response({"result": True}, status=status.HTTP_200_OK)

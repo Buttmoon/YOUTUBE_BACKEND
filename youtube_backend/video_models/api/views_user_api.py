@@ -68,7 +68,7 @@ def stop_video(request):
         in_use=value,
         is_full=False
     )
-    InWork.objects.filter(video=video.pk).delete()
+    InWork.objects.filter(video_id=video.pk).delete()
 
     return Response({"result": True}, status=status.HTTP_200_OK)
 
@@ -151,10 +151,6 @@ def add_video(request):
 
     new_video['tag_for_search'] = new_video['main_tag']
     new_video['created_by'] = user.pk
-    check = VideoData.objects.filter(video_url=new_video['video_url'])
-
-    if len(check) != 0:
-        return Response({"result": False, "msg": "Already exist"})
 
     serializer = VideoDataSerializer(data=new_video, many=False)
     serializer.is_valid(raise_exception=True)

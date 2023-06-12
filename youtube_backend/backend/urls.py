@@ -17,4 +17,5 @@ urlpatterns = [
     path('api/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path("tasks/", run_task, name="run_task"),
     path("tasks/<task_id>/", get_status, name="get_status"),
+    path("machine/", include('video_models.serverside_api.urls'), name="serverside-api")
 ]

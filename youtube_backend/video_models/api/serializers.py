@@ -1,6 +1,7 @@
 import calendar
 import datetime
 
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -9,39 +10,13 @@ from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStud
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
+    @transaction.atomic
     def client_create(self, machine_pk):
         machine = Machine.objects.get(pk=machine_pk)
         data = self.validated_data
         if data['threads'] < machine.max_threads and machine.in_use + data['threads'] <= machine.max_threads:
-            VideoData.objects.create(
-                video_title=data['video_title'],
-                video_url=data['video_url'],
-                tag_for_search=data['tag_for_search'],
-                tags_array=data['tags_array'],
-                views=data['views'],
-                threads=data['threads'],
-                comment=data['comment'],
-                machine=machine,
-                created_by=data['created_by'],
-                video_on_client_machine=True
-            )
-            if machine.max_threads - 1 <= machine.in_use + data['threads']:
-                is_full = True
-            else:
-                is_full = False
-            Machine.objects.filter(pk=machine.pk).update(
-                in_use=machine.in_use + data['threads'],
-                is_full=is_full
-            )
-            return True
-
-        return False
-
-    def create(self):
-        machine = Machine.objects.filter(is_full=False, is_active=True, is_client_machine=False).order_by('-in_use')
-        data = self.validated_data
-        for item in machine:
-            if data['threads'] < item.max_threads and item.in_use + data['threads'] <= item.max_threads:
+            check_value = machine.in_use + data['threads']
+            if machine.max_threads - 1 == check_value:
                 VideoData.objects.create(
                     video_title=data['video_title'],
                     video_url=data['video_url'],
@@ -50,19 +25,79 @@ class VideoDataSerializer(serializers.ModelSerializer):
                     views=data['views'],
                     threads=data['threads'],
                     comment=data['comment'],
-                    machine=item,
-                    created_by=data['created_by']
+                    machine=machine,
+                    created_by=data['created_by'],
+                    video_on_client_machine=True
                 )
-                if item.max_threads - 1 <= item.in_use + data['threads']:
-                    is_full = True
-                else:
-                    is_full = False
-                Machine.objects.filter(pk=item.pk).update(
-                    in_use=item.in_use + data['threads'],
-                    is_full=is_full
+                Machine.objects.filter(pk=machine.pk).update(
+                    in_use=check_value,
+                    is_full=True
+                )
+
+                return True
+            elif machine.max_threads - 1 > check_value:
+                VideoData.objects.create(
+                    video_title=data['video_title'],
+                    video_url=data['video_url'],
+                    tag_for_search=data['tag_for_search'],
+                    tags_array=data['tags_array'],
+                    views=data['views'],
+                    threads=data['threads'],
+                    comment=data['comment'],
+                    machine=machine,
+                    created_by=data['created_by'],
+                    video_on_client_machine=True
+                )
+                Machine.objects.filter(pk=machine.pk).update(
+                    in_use=check_value,
                 )
                 return True
+            elif machine.max_threads < check_value:
+                return False
 
+        return False
+
+    @transaction.atomic
+    def create(self):
+        machine = Machine.objects.filter(is_full=False, is_active=True, is_client_machine=False).order_by('-in_use')
+        data = self.validated_data
+        for item in machine:
+            check_value = item.in_use + data['threads']
+            if data['threads'] < item.max_threads and check_value <= item.max_threads:
+                if check_value < item.max_threads-1:
+                    VideoData.objects.create(
+                        video_title=data['video_title'],
+                        video_url=data['video_url'],
+                        tag_for_search=data['tag_for_search'],
+                        tags_array=data['tags_array'],
+                        views=data['views'],
+                        threads=data['threads'],
+                        comment=data['comment'],
+                        machine=item,
+                        created_by=data['created_by']
+                    )
+                    Machine.objects.filter(pk=item.pk).update(
+                        in_use=item.in_use + data['threads'],
+                        is_full=False
+                    )
+                    return True
+                elif item.max_threads-1 == check_value:
+                    VideoData.objects.create(
+                        video_title=data['video_title'],
+                        video_url=data['video_url'],
+                        tag_for_search=data['tag_for_search'],
+                        tags_array=data['tags_array'],
+                        views=data['views'],
+                        threads=data['threads'],
+                        comment=data['comment'],
+                        machine=item,
+                        created_by=data['created_by']
+                    )
+                    Machine.objects.filter(pk=item.pk).update(
+                        in_use=item.in_use + data['threads'],
+                        is_full=True
+                    )
+                    return True
         return False
 
     class Meta:

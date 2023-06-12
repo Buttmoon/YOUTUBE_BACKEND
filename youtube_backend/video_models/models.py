@@ -38,6 +38,7 @@ class Machine(models.Model):
         SERVICE = 'SERVICE', _('На обслуживании')
         STOP = 'STOP', _('Остановленна')
         ACCOUNT = 'ACCOUNT', _('Мащина под аккаунты')
+        TRIGGER = 'TRIGGER'
 
     ip_address = models.CharField(
         primary_key=True,
@@ -55,8 +56,14 @@ class Machine(models.Model):
     is_active = models.BooleanField(
         default=True
     )
+    pay_date = models.DateField(
+        default=timezone.now()
+    )
     created_at = models.DateTimeField(
-        default=timezone.now
+        auto_now_add=True
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True
     )
     is_full = models.BooleanField(
         default=False
@@ -154,6 +161,10 @@ class VideoData(models.Model):
         ON_STOP = 'ON_STOP', _('Остановлен пользователем')
         FILTER = 'FILTER', _('Включение/Отключение фильтрации')
 
+    class ServerStatus(models.TextChoices):
+        ACTIVE = 'ACTIVE'
+        INACTIVE = 'INACTIVE'
+
     machine = models.ForeignKey(
         Machine,
         on_delete=models.CASCADE,
@@ -248,6 +259,11 @@ class VideoData(models.Model):
         blank=True,
         null=True
     )
+    server_status = models.CharField(
+        max_length=255,
+        choices=ServerStatus.choices,
+        default=ServerStatus.ACTIVE
+    )
 
     def __str__(self):
         return self.video_title
@@ -325,13 +341,13 @@ class ErrorsFromBrowserAutomationStudio(models.Model):
     )
     error_text = models.TextField()
     created_at = models.DateTimeField(
-        default=timezone.now
+        auto_now_add=True
     )
     updated_at = models.DateTimeField(
-        default=timezone.now
+        auto_now=True
     )
     number_of_errors = models.IntegerField(
-        default=0
+        default=1
     )
 
 
