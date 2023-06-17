@@ -30,13 +30,13 @@ def get_all_video(request):
     user = User.objects.get(username=request.user)
     try:
         client_machine = ClientUser.objects.get(user=user).machine
-        queryset = VideoData.objects.filter(machine=client_machine, video_on_client_machine=True)
+        queryset = VideoData.objects.filter(machine=client_machine, video_on_client_machine=True).order_by('created_at')
         serializer = GetRequestVideoDataSerializer(queryset, many=True)
         return Response({"result": serializer.data}, status=status.HTTP_200_OK)
     except:
         pass
 
-    queryset = VideoData.objects.filter(video_on_client_machine=False)
+    queryset = VideoData.objects.filter(video_on_client_machine=False).order_by('created_at')
     serializer = GetRequestVideoDataSerializer(queryset, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
 

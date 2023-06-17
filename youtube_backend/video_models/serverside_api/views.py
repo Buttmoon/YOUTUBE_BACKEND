@@ -110,9 +110,9 @@ def multi_request(request, machine_license):
     ).data
 
     response = {
-        "new_video": get_new_videos,
-        "updated_video": get_updated_video,
-        "stop_video": get_stop_video
+        "new_videos": get_new_videos,
+        "updated_videos": get_updated_video,
+        "stop_videos": get_stop_video
     }
 
     return Response({"result": True, "data": response}, status=status.HTTP_200_OK)
