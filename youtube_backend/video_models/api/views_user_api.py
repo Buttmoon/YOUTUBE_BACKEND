@@ -2,6 +2,7 @@ import datetime
 import os
 
 from django.contrib.auth.models import User
+from django.core.paginator import Paginator
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status, views
 from rest_framework.decorators import api_view, permission_classes
@@ -13,8 +14,97 @@ from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
     IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, VideoDataIdSerializer, \
-    ClientTicketSerializer, ClientTicketResponse
+    ClientTicketSerializer, ClientTicketResponse, VideoListSerializer
 from ..models import VideoData, InWork, Machine, UserProfile, Proxy, FilterData, ClientUser, ClientTicket
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Получить лист видео с использованием фильтра и пагинации',
+        request=VideoListSerializer(many=False),
+        responses=GetRequestVideoDataSerializer(many=True)
+    ),
+)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def list_video(request):
+    user = User.objects.get(username=request.user)
+
+    limit = 20
+    offset = 0
+    if request.data.get('limit'):
+        limit = request.data.get('limit')
+    if request.data.get('offset'):
+        offset = request.data.get('offset')
+
+    try:
+        client_machine = ClientUser.objects.get(user=user).machine
+        if not request.data.get('search_value'):
+            paginator = Paginator(VideoData.objects.filter(machine=client_machine,
+                                                           video_on_client_machine=True).order_by('-id'), limit)
+            queryset = VideoData.objects.filter(machine=client_machine,
+                                                video_on_client_machine=True).order_by('-id')[offset:limit]
+
+            serializer = GetRequestVideoDataSerializer(queryset, many=True)
+
+            return Response({"result": {"data": serializer.data, "page_numbers": paginator.num_pages}},
+                            status=status.HTTP_200_OK)
+        else:
+
+            paginator_by_name = Paginator(VideoData.objects.filter(machine=client_machine,
+                                                                   video_on_client_machine=True,
+                                                                   video_title__icontains=request.data.get(
+                                                                       'search_value')).order_by('-id'), limit)
+            paginator_by_tag = Paginator(VideoData.objects.filter(machine=client_machine,
+                                                                  video_on_client_machine=True,
+                                                                  tag_for_search__icontains=request.data.get(
+                                                                      'search_value')).order_by('-id'), limit)
+            queryset_by_name = VideoData.objects.filter(machine=client_machine,
+                                                        video_on_client_machine=True,
+                                                        video_title__icontains=request.data.get(
+                                                            'search_value')).order_by('-id')[offset:limit]
+            queryset_by_tag = VideoData.objects.filter(machine=client_machine,
+                                                       video_on_client_machine=True,
+                                                       tag_for_search__icontains=request.data.get(
+                                                           'search_value')).order_by('-id')[offset:limit]
+            response = {
+                "page_numbers_by_name": paginator_by_name.num_pages,
+                "page_numbers_by_tag": paginator_by_tag.num_pages,
+                "data_by_name": GetRequestVideoDataSerializer(queryset_by_name, many=True).data,
+                "data_by_tag": GetRequestVideoDataSerializer(queryset_by_tag, many=True).data,
+            }
+
+            return Response({"result": response}, status=status.HTTP_200_OK)
+
+    except Exception as ex:
+        print(ex)
+    if not request.data.get('search_value'):
+        paginator = Paginator(VideoData.objects.filter(video_on_client_machine=False).order_by('-id'), limit)
+        queryset = VideoData.objects.filter(video_on_client_machine=False).order_by('-id')[offset:limit]
+
+        serializer = GetRequestVideoDataSerializer(queryset, many=True)
+        return Response({"result": {"data": serializer.data, "page_numbers": paginator.num_pages}},
+                        status=status.HTTP_200_OK)
+
+    paginator_by_name = Paginator(VideoData.objects.filter(video_title__icontains=request.data.get(
+                                                               'search_value')).order_by('-id'), limit)
+    paginator_by_tag = Paginator(VideoData.objects.filter(video_on_client_machine=False,
+                                                          tag_for_search__icontains=request.data.get(
+                                                              'search_value')).order_by('-id'), limit)
+    queryset_by_name = VideoData.objects.filter(video_on_client_machine=False,
+                                                video_title__icontains=request.data.get(
+                                                    'search_value')).order_by('-id')[offset:limit]
+    queryset_by_tag = VideoData.objects.filter(video_on_client_machine=False,
+                                               tag_for_search__icontains=request.data.get(
+                                                   'search_value')).order_by('-id')[offset:limit]
+    response = {
+        "page_numbers_by_name": paginator_by_name.num_pages,
+        "page_numbers_by_tag": paginator_by_tag.num_pages,
+        "data_by_name": GetRequestVideoDataSerializer(queryset_by_name, many=True).data,
+        "data_by_tag": GetRequestVideoDataSerializer(queryset_by_tag, many=True).data,
+    }
+
+    return Response({"result": response}, status=status.HTTP_200_OK)
 
 
 # client part
@@ -227,6 +317,8 @@ def increase_pay_day(request):
     serializer.is_valid(raise_exception=True)
     serializer.update()
     return Response({"result": True}, status=status.HTTP_200_OK)
+
+
 # ---->
 
 
@@ -301,6 +393,8 @@ def set_proxy_false(request):
         in_use=False
     )
     return Response({"result": True})
+
+
 # --->
 
 
@@ -329,7 +423,6 @@ def set_account_to_video(request):
         return Response({"result": False, "msg": "No such video"})
 
     return Response({"result": True}, status=status.HTTP_200_OK)
-
 
 
 @api_view(["GET"])
@@ -366,7 +459,6 @@ def set_video_filter(request, video_id):
 
 @api_view(["GET"])
 def get_current_video_data(request, video_title):
-
     try:
         queryset = VideoData.objects.get(video_title=video_title)
         serializer = GetRequestVideoDataSerializer(queryset, many=False)

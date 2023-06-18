@@ -330,3 +330,9 @@ class ClientTicketSerializer(serializers.ModelSerializer):
 class ClientTicketResponse(serializers.Serializer):
     result = serializers.BooleanField
     data = ClientTicketSerializer(many=False)
+
+
+class VideoListSerializer(serializers.Serializer):
+    limit = serializers.IntegerField(required=False)
+    offset = serializers.IntegerField(required=False)
+    search_value = serializers.CharField(required=False)
