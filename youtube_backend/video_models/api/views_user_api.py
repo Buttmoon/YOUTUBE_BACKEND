@@ -80,7 +80,7 @@ def list_video(request):
         print(ex)
     if not request.data.get('search_value'):
         paginator = Paginator(VideoData.objects.filter(video_on_client_machine=False).order_by('-id'), limit)
-        queryset = VideoData.objects.filter(video_on_client_machine=False).order_by('-id')[offset:limit]
+        queryset = VideoData.objects.filter(video_on_client_machine=False).order_by('-id')[offset:offset+limit]
 
         serializer = GetRequestVideoDataSerializer(queryset, many=True)
         return Response({"result": {"data": serializer.data, "page_numbers": paginator.num_pages}},
@@ -93,10 +93,10 @@ def list_video(request):
                                                               'search_value')).order_by('-id'), limit)
     queryset_by_name = VideoData.objects.filter(video_on_client_machine=False,
                                                 video_title__icontains=request.data.get(
-                                                    'search_value')).order_by('-id')[offset:limit]
+                                                    'search_value')).order_by('-id')[offset:offset+limit]
     queryset_by_tag = VideoData.objects.filter(video_on_client_machine=False,
                                                tag_for_search__icontains=request.data.get(
-                                                   'search_value')).order_by('-id')[offset:limit]
+                                                   'search_value')).order_by('-id')[offset:offset+limit]
     response = {
         "page_numbers_by_name": paginator_by_name.num_pages,
         "page_numbers_by_tag": paginator_by_tag.num_pages,
