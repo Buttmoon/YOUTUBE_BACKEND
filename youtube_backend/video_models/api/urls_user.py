@@ -3,6 +3,7 @@ from . import views_user_api
 from seo_parser import parse_data_view
 
 urlpatterns = [
+    path('list_video', views_user_api.list_video),
     path('get_all_video/', views_user_api.get_all_video),
     path('stop_video/', views_user_api.stop_video),
     path('update_video/', views_user_api.update_video),
