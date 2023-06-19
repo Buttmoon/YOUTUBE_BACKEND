@@ -143,8 +143,9 @@ def get_all_video(request):
 def stop_video(request):
     try:
         video = VideoData.objects.get(pk=request.data['video_id'])
-    except:
-        return Response({"result": False, "Error": "No such video"}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception as ex:
+        return Response({"result": False, "Error": "No such video", "msg": f'{ex}'},
+                        status=status.HTTP_400_BAD_REQUEST)
 
     setattr(video, 'status', 'ON_STOP')
     video.save()
@@ -181,19 +182,19 @@ def update_video(request):
         setattr(video, 'tag_before', video.tag_for_search)
         setattr(video, 'tag_for_search', request.data['main_tag'])
     setattr(video, 'tags_array', request.data['tags_array'])
-    if video.threads != request.data['threads']:
-        machine = Machine.objects.get(pk=video.machine)
-        if video.threads > request.data['threads']:
-            dif = video.threads - request.data['threads']
-            setattr(machine, 'in_use', machine.in_use - dif)
-
-        else:
-            dif = request.data['threads'] - video.threads
-            setattr(machine, 'in_use', machine.in_use + dif)
-        if machine.in_use > machine.max_threads:
-            return Response({"result": False, "mag": "To many threads was setup"}, status=status.HTTP_200_OK)
-        machine.save()
-        setattr(video, 'threads', request.data['threads'])
+    # if video.threads != request.data['threads']:
+    #     machine = Machine.objects.get(pk=video.machine)
+    #     if video.threads > request.data['threads']:
+    #         dif = video.threads - request.data['threads']
+    #         setattr(machine, 'in_use', machine.in_use - dif)
+    #
+    #     else:
+    #         dif = request.data['threads'] - video.threads
+    #         setattr(machine, 'in_use', machine.in_use + dif)
+    #     if machine.in_use > machine.max_threads:
+    #         return Response({"result": False, "mag": "To many threads was setup"}, status=status.HTTP_200_OK)
+    #     machine.save()
+    #     setattr(video, 'threads', request.data['threads'])
 
     setattr(video, 'status', 'UPDATED')
     setattr(video, 'comment', request.data['comment'])
