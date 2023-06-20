@@ -18,6 +18,32 @@ from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
 from ..models import VideoData, InWork, Machine, UserProfile, Proxy, FilterData, ClientUser, ClientTicket
 
 
+def filter_pagination_video(limit: int, offset: int, data=None):
+    qs = VideoData.objects.filter(**data).order_by('-id')
+    paginator = Paginator(qs,limit)
+    qs = qs[offset:offset+limit]
+    body = {
+        "num_pages": paginator.num_pages,
+        "data": GetRequestVideoDataSerializer(qs, many=True).data
+    }
+    return body
+
+
+def filter_via_search_value(limit: int, offset: int, search_value: str, data=None):
+    qs_by_title = VideoData.objects.filter(**data, video_title=search_value).order_by('-id')
+    qs_by_tag = VideoData.objects.filter(**data, tag_for_search=search_value).order_by('-id')
+
+    qs = qs_by_title if qs_by_title else qs_by_tag
+    paginator = Paginator(qs, limit)
+    qs = qs[offset:offset + limit]
+    body = {
+        "num_pages": paginator.num_pages,
+        "data": GetRequestVideoDataSerializer(qs, many=True).data
+    }
+
+    return body
+
+
 @extend_schema_view(
     post=extend_schema(
         description='Получить лист видео с использованием фильтра и пагинации',
@@ -30,81 +56,30 @@ from ..models import VideoData, InWork, Machine, UserProfile, Proxy, FilterData,
 def list_video(request):
     user = User.objects.get(username=request.user)
 
-    limit = 20
+    limit = 10
     offset = 0
+    data = {}
+
+    try:
+        data['machine_id'] = ClientUser.objects.get(user=user).machine_id
+    except Exception as ex:
+        print(ex)
+
     if request.data.get('limit'):
         limit = request.data.get('limit')
     if request.data.get('offset'):
         offset = request.data.get('offset')
+    if request.data.get('status'):
+        data['status'] = request.data.get('status')
+    if request.data.get('machine'):
+        data['machine_id'] = request.data.get('machine')
 
-    try:
-        client_machine = ClientUser.objects.get(user=user).machine
-        if not request.data.get('search_value'):
-            paginator = Paginator(VideoData.objects.filter(machine=client_machine,
-                                                           video_on_client_machine=True).order_by('-id'), limit)
-            queryset = VideoData.objects.filter(machine=client_machine,
-                                                video_on_client_machine=True).order_by('-id')[offset:limit]
-
-            serializer = GetRequestVideoDataSerializer(queryset, many=True)
-
-            return Response({"result": {"data": serializer.data, "page_numbers": paginator.num_pages}},
-                            status=status.HTTP_200_OK)
-        else:
-
-            paginator_by_name = Paginator(VideoData.objects.filter(machine=client_machine,
-                                                                   video_on_client_machine=True,
-                                                                   video_title__icontains=request.data.get(
-                                                                       'search_value')).order_by('-id'), limit)
-            paginator_by_tag = Paginator(VideoData.objects.filter(machine=client_machine,
-                                                                  video_on_client_machine=True,
-                                                                  tag_for_search__icontains=request.data.get(
-                                                                      'search_value')).order_by('-id'), limit)
-            queryset_by_name = VideoData.objects.filter(machine=client_machine,
-                                                        video_on_client_machine=True,
-                                                        video_title__icontains=request.data.get(
-                                                            'search_value')).order_by('-id')[offset:limit]
-            queryset_by_tag = VideoData.objects.filter(machine=client_machine,
-                                                       video_on_client_machine=True,
-                                                       tag_for_search__icontains=request.data.get(
-                                                           'search_value')).order_by('-id')[offset:limit]
-            response = {
-                "page_numbers_by_name": paginator_by_name.num_pages,
-                "page_numbers_by_tag": paginator_by_tag.num_pages,
-                "data_by_name": GetRequestVideoDataSerializer(queryset_by_name, many=True).data,
-                "data_by_tag": GetRequestVideoDataSerializer(queryset_by_tag, many=True).data,
-            }
-
-            return Response({"result": response}, status=status.HTTP_200_OK)
-
-    except Exception as ex:
-        print(ex)
     if not request.data.get('search_value'):
-        paginator = Paginator(VideoData.objects.filter(video_on_client_machine=False).order_by('-id'), limit)
-        queryset = VideoData.objects.filter(video_on_client_machine=False).order_by('-id')[offset:offset+limit]
+        response = filter_pagination_video(limit, offset, data)
+    else:
+        response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
 
-        serializer = GetRequestVideoDataSerializer(queryset, many=True)
-        return Response({"result": {"data": serializer.data, "page_numbers": paginator.num_pages}},
-                        status=status.HTTP_200_OK)
-
-    paginator_by_name = Paginator(VideoData.objects.filter(video_title__icontains=request.data.get(
-                                                               'search_value')).order_by('-id'), limit)
-    paginator_by_tag = Paginator(VideoData.objects.filter(video_on_client_machine=False,
-                                                          tag_for_search__icontains=request.data.get(
-                                                              'search_value')).order_by('-id'), limit)
-    queryset_by_name = VideoData.objects.filter(video_on_client_machine=False,
-                                                video_title__icontains=request.data.get(
-                                                    'search_value')).order_by('-id')[offset:offset+limit]
-    queryset_by_tag = VideoData.objects.filter(video_on_client_machine=False,
-                                               tag_for_search__icontains=request.data.get(
-                                                   'search_value')).order_by('-id')[offset:offset+limit]
-    response = {
-        "page_numbers_by_name": paginator_by_name.num_pages,
-        "page_numbers_by_tag": paginator_by_tag.num_pages,
-        "data_by_name": GetRequestVideoDataSerializer(queryset_by_name, many=True).data,
-        "data_by_tag": GetRequestVideoDataSerializer(queryset_by_tag, many=True).data,
-    }
-
-    return Response({"result": response}, status=status.HTTP_200_OK)
+    return Response(response, status=status.HTTP_200_OK)
 
 
 # client part
@@ -144,7 +119,7 @@ def stop_video(request):
     try:
         video = VideoData.objects.get(pk=request.data['video_id'])
     except Exception as ex:
-        return Response({"result": False, "Error": "No such video", "msg": f'{ex}'},
+        return Response({"result": False, "message": "Видео не существует", "msg": f'{ex}'},
                         status=status.HTTP_400_BAD_REQUEST)
 
     setattr(video, 'status', 'ON_STOP')
@@ -155,9 +130,15 @@ def stop_video(request):
         value = machine.in_use - video.threads
     else:
         value = machine.in_use
+
+    is_full = True
+
+    if value < machine.in_use:
+        is_full = False
+
     Machine.objects.filter(pk=video.machine).update(
         in_use=value,
-        is_full=False
+        is_full=is_full
     )
     InWork.objects.filter(video_id=video.pk).delete()
 

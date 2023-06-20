@@ -332,7 +332,19 @@ class ClientTicketResponse(serializers.Serializer):
     data = ClientTicketSerializer(many=False)
 
 
+VIDEO_STATUS = (
+    ("NEW", "NEW"),
+    ("IN_PROCESSING", "IN_PROCESSING"),
+    ("IN_PROGRES", "IN_PROGRES"),
+    ("END", "END"),
+    ("UPDATED", "UPDATED"),
+    ("ON_STOP", "ON_STOP"),
+)
+
+
 class VideoListSerializer(serializers.Serializer):
     limit = serializers.IntegerField(required=False)
     offset = serializers.IntegerField(required=False)
     search_value = serializers.CharField(required=False)
+    machine = serializers.CharField(required=False)
+    status = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
