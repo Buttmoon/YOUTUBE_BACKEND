@@ -48,7 +48,7 @@ def filter_via_search_value(limit: int, offset: int, search_value: str, data=Non
     post=extend_schema(
         description='Получить лист видео с использованием фильтра и пагинации',
         request=VideoListSerializer(many=False),
-        responses=VideoListAnswerSerializer(many=True)
+        responses=VideoListAnswerSerializer(many=False)
     ),
 )
 @api_view(['POST'])
