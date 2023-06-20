@@ -347,9 +347,28 @@ class VideoListSerializer(serializers.Serializer):
     offset = serializers.IntegerField(required=False)
     search_value = serializers.CharField(required=False)
     machine = serializers.CharField(required=False)
-    status = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
 
 
 class VideoListAnswerSerializer(serializers.Serializer):
     num_pages = serializers.IntegerField()
     data = GetRequestVideoDataSerializer(many=True)
+
+
+class VideoListFilterSerializer(serializers.Serializer):
+    limit = serializers.IntegerField(required=False)
+    offset = serializers.IntegerField(required=False)
+    search_value = serializers.CharField(required=False)
+    machine = serializers.CharField(required=False)
+    views__gte = serializers.IntegerField(required=False)
+    views__lte = serializers.IntegerField(required=False)
+    current_view__gte = serializers.IntegerField(required=False)
+    current_view__lte = serializers.IntegerField(required=False)
+    threads__gte = serializers.IntegerField(required=False)
+    threads__lte = serializers.IntegerField(required=False)
+    status = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
+    created_at__gte = serializers.DateTimeField(required=False)
+    created_at__lte = serializers.DateTimeField(required=False)
+    updated_at__gte = serializers.DateTimeField(required=False)
+    updated_at__lte = serializers.DateTimeField(required=False)
+    tag_before = serializers.CharField(required=False)
+    updated_by__username = serializers.CharField(required=False)
