@@ -14,7 +14,7 @@ from .serializers import VideoDataSerializer, GetRequestVideoDataSerializer, \
     ResultTrueForSwagger, VideoOnUpdateSerializerSerializer, \
     VideoIdSerializerSerializer, MachineSerializer, BASFingerprintSerializer, \
     IncreasePayDateSerializer, AnswerMachineSerializer, UserSerializer, UserSerializerResponse, VideoDataIdSerializer, \
-    ClientTicketSerializer, ClientTicketResponse, VideoListSerializer
+    ClientTicketSerializer, ClientTicketResponse, VideoListSerializer, VideoListAnswerSerializer
 from ..models import VideoData, InWork, Machine, UserProfile, Proxy, FilterData, ClientUser, ClientTicket
 
 
@@ -48,7 +48,7 @@ def filter_via_search_value(limit: int, offset: int, search_value: str, data=Non
     post=extend_schema(
         description='Получить лист видео с использованием фильтра и пагинации',
         request=VideoListSerializer(many=False),
-        responses=GetRequestVideoDataSerializer(many=True)
+        responses=VideoListAnswerSerializer(many=True)
     ),
 )
 @api_view(['POST'])

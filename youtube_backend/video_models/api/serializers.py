@@ -348,3 +348,8 @@ class VideoListSerializer(serializers.Serializer):
     search_value = serializers.CharField(required=False)
     machine = serializers.CharField(required=False)
     status = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
+
+
+class VideoListAnswerSerializer(serializers.Serializer):
+    num_pages = serializers.IntegerField()
+    data = GetRequestVideoDataSerializer(many=True)
