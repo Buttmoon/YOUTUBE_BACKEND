@@ -168,7 +168,7 @@ def get_all_video(request):
         serializer = models.GetRequestVideoDataSerializer(queryset, many=True)
         return Response({"result": serializer.data}, status=status.HTTP_200_OK)
     except Exception as ex:
-        return Response({"result": False, "msg": "Видео не найдено", "error": f'{ex}'}, status=status.HTTP_200_OK)
+        print(ex)
 
     queryset = models.VideoData.objects.filter(video_on_client_machine=False).order_by('-id')
     serializer = serializers.GetRequestVideoDataSerializer(queryset, many=True)
