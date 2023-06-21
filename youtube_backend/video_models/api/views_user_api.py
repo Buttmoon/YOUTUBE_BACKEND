@@ -399,41 +399,41 @@ def set_video_filter(request, video_id):
 
 
 # replace this to the admin view
-class FileUploadView(views.APIView):
-    parser_classes = (MultiPartParser,)
-
-    def post(self, request, format=None, id=None, ):
-        if 'file' not in request.data:
-            return Response({"result": False, "Error": "Empty content"})
-        file = request.data['file']
-        if str(file).endswith('.txt'):
-            with open(file.name, 'wb+') as destination:
-                for chunk in file.chunks():
-                    destination.write(chunk)
-            machine = ""
-            with open(file.name, 'r') as destination:
-                for line in destination:
-                    if line.startswith('server'):
-                        socket = line.split('=')[1]
-                        machine = models.Machine.objects.filter(ip_address=socket.split(':')[0],
-                                                         port=socket.split(':')[1]).first()
-
-                        if 'action' in request.data:
-                            if request.data['action'] == 'None':
-                                models.Proxy.objects.filter(linked_to_machine=None).delete()
-                                return Response({'result': True, 'msg': 'None machine proxy deleted'})
-                            elif request.data['action'] == 're-setup':
-                                models.Proxy.objects.filter(linked_to_machine=machine).delete()
-                            else:
-                                return Response({'result': False, 'msg': 'Action doesnt find'})
-                    else:
-                        models.Proxy.objects.create(
-                            linked_to_machine=machine,
-                            socket=line
-                        )
-
-            os.remove(str(file))
-        return Response({"result": True}, status=status.HTTP_201_CREATED)
+# class FileUploadView(views.APIView):
+#     parser_classes = (MultiPartParser,)
+#
+#     def post(self, request, format=None, id=None, ):
+#         if 'file' not in request.data:
+#             return Response({"result": False, "Error": "Empty content"})
+#         file = request.data['file']
+#         if str(file).endswith('.txt'):
+#             with open(file.name, 'wb+') as destination:
+#                 for chunk in file.chunks():
+#                     destination.write(chunk)
+#             machine = ""
+#             with open(file.name, 'r') as destination:
+#                 for line in destination:
+#                     if line.startswith('server'):
+#                         socket = line.split('=')[1]
+#                         machine = models.Machine.objects.filter(ip_address=socket.split(':')[0],
+#                                                          port=socket.split(':')[1]).first()
+#
+#                         if 'action' in request.data:
+#                             if request.data['action'] == 'None':
+#                                 models.Proxy.objects.filter(linked_to_machine=None).delete()
+#                                 return Response({'result': True, 'msg': 'None machine proxy deleted'})
+#                             elif request.data['action'] == 're-setup':
+#                                 models.Proxy.objects.filter(linked_to_machine=machine).delete()
+#                             else:
+#                                 return Response({'result': False, 'msg': 'Action doesnt find'})
+#                     else:
+#                         models.Proxy.objects.create(
+#                             linked_to_machine=machine,
+#                             socket=line
+#                         )
+#
+#             os.remove(str(file))
+#         return Response({"result": True}, status=status.HTTP_201_CREATED)
 #
 #
 # @api_view(['POST'])
