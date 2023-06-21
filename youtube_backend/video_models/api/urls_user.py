@@ -15,4 +15,5 @@ urlpatterns = [
     path('get_user_data/', views_user_api.get_user_data),
     path('set_account_to_video/', views_user_api.set_account_to_video),
     path('set_video_filter/<video_id>/', views_user_api.set_video_filter),
+    path('upload_file/', views_user_api.FileUploadView.as_view()),
 ]
