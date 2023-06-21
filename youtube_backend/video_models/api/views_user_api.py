@@ -227,32 +227,29 @@ def stop_video(request):
 def update_video(request):
     user = User.objects.get(username=request.user)
     video = models.VideoData.objects.get(pk=request.data['video_id'])
-    for key in request.data.keys():
-        if key != 'main_tag' or key != 'threads':
-            setattr(video, key, request.data[key])
-        elif key == 'main_tag':
-            if video.tag_for_search != request.data[key]:
-                setattr(video, 'tag_before', video.tag_for_search)
-                setattr(video, 'tag_for_search', request.data[key])
-        # elif key == 'threads':
-        #     new_threads = video.machine.in_use - video.threads + request.data['threads']
-        #     max_threads = video.machine.max_threads
-        #     if max_threads < new_threads:
-        #         return Response({"result": False, "msg": "Слишком много потоков"}, status=status.HTTP_200_OK)
-        #
-        #     is_full = True
-        #     if max_threads-1 < new_threads:
-        #         is_full = False
-        #
-        #     models.Machine.objects.filter(pk=video.machine).update(
-        #         in_use=new_threads,
-        #         is_full=is_full
-        #     )
+
+    if video.tag_for_search != request.data['main_tag']:
+        setattr(video, 'tag_before', video.tag_for_search)
+        setattr(video, 'tag_for_search', request.data['main_tag'])
+    setattr(video, 'tags_array', request.data['tags_array'])
+    # if video.threads != request.data['threads']:
+    #     machine = models.Machine.objects.get(pk=video.machine)
+    #     if video.threads > request.data['threads']:
+    #         dif = video.threads - request.data['threads']
+    #         setattr(machine, 'in_use', machine.in_use - dif)
+    #
+    #     else:
+    #         dif = request.data['threads'] - video.threads
+    #         setattr(machine, 'in_use', machine.in_use + dif)
+    #     if machine.in_use > machine.max_threads:
+    #         return Response({"result": False, "mag": "To many threads was setup"}, status=status.HTTP_200_OK)
+    #     machine.save()
+    #     setattr(video, 'threads', request.data['threads'])
 
     setattr(video, 'status', 'UPDATED')
+    setattr(video, 'comment', request.data['comment'])
     setattr(video, 'updated_by', user)
     video.save()
-
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
