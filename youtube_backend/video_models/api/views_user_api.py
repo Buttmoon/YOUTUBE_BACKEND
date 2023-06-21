@@ -164,8 +164,8 @@ def get_all_video(request):
     user = User.objects.get(username=request.user)
     try:
         client_machine = models.ClientUser.objects.get(user=user).machine_id
-        queryset = serializers.VideoData.objects.filter(machine_id=client_machine, video_on_client_machine=True).order_by('-id')
-        serializer = models.GetRequestVideoDataSerializer(queryset, many=True)
+        queryset = models.VideoData.objects.filter(machine_id=client_machine, video_on_client_machine=True).order_by('-id')
+        serializer = serializers.GetRequestVideoDataSerializer(queryset, many=True)
         return Response({"result": serializer.data}, status=status.HTTP_200_OK)
     except Exception as ex:
         print(ex)
