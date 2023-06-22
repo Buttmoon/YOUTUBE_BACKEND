@@ -91,7 +91,7 @@ def list_active_video(request):
     limit = 10
     offset = 0
     data = {
-        "status__in": ('NEW', 'UPDATED', 'IN_WORK')
+        # "status__in": ('NEW', 'UPDATED', 'IN_WORK')
     }
 
     try:
