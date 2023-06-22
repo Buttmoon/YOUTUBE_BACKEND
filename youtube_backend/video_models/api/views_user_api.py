@@ -55,7 +55,7 @@ def list_archive_video(request):
     limit = 10
     offset = 0
     data = {
-        "status": ['END', 'ON_STOP']
+        "status__in": ['END', 'ON_STOP']
     }
 
     try:
@@ -91,7 +91,7 @@ def list_active_video(request):
     limit = 10
     offset = 0
     data = {
-        "status_in": ['NEW', 'UPDATED', 'IN_WORK']
+        "status__in": ['NEW', 'UPDATED', 'IN_WORK']
     }
 
     try:

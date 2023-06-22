@@ -366,6 +366,7 @@ class VideoListFilterSerializer(serializers.Serializer):
     threads__gte = serializers.IntegerField(required=False)
     threads__lte = serializers.IntegerField(required=False)
     status = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
+    status__in = serializers.ChoiceField(choices=VIDEO_STATUS, required=False)
     created_at__gte = serializers.DateTimeField(required=False)
     created_at__lte = serializers.DateTimeField(required=False)
     updated_at__gte = serializers.DateTimeField(required=False)
