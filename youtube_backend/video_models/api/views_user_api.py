@@ -27,8 +27,8 @@ def filter_pagination_video(limit: int, offset: int, data=None):
 
 
 def filter_via_search_value(limit: int, offset: int, search_value: str, data=None):
-    qs_by_title = models.VideoData.objects.filter(**data, video_title=search_value).order_by('-id')
-    qs_by_tag = models.VideoData.objects.filter(**data, tag_for_search=search_value).order_by('-id')
+    qs_by_title = models.VideoData.objects.filter(**data, video_title__icontains=search_value).order_by('-id')
+    qs_by_tag = models.VideoData.objects.filter(**data, tag_for_search__icontains=search_value).order_by('-id')
 
     qs = qs_by_title if qs_by_title else qs_by_tag
     paginator = Paginator(qs, limit)
