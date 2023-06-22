@@ -35,6 +35,7 @@ def filter_via_search_value(limit: int, offset: int, search_value: str, data=Non
     qs = qs[offset:offset + limit]
     body = {
         "num_pages": paginator.num_pages,
+        "record_count": paginator.count,
         "data": serializers.GetRequestVideoDataSerializer(qs, many=True).data
     }
 
