@@ -91,7 +91,7 @@ def list_active_video(request):
     limit = 10
     offset = 0
     data = {
-        # "status__in": ('NEW', 'UPDATED', 'IN_WORK')
+        "status__in": ('NEW', 'UPDATED', 'IN_PROGRES')
     }
 
     try:
@@ -104,15 +104,12 @@ def list_active_video(request):
         offset = request.data.get('offset')
     if request.data.get('machine'):
         data['machine_id'] = request.data.get('machine')
-    cuda = "?"
     if not request.data.get('search_value'):
         response = filter_pagination_video(limit, offset, data)
-        cuda = "suda"
     else:
         response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
-        cuda = "Net suda"
 
-    return Response({"d": response, "limit": limit, "da": cuda}, status=status.HTTP_200_OK)
+    return Response(response, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(
