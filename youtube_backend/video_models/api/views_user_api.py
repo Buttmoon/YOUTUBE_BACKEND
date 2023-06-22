@@ -91,7 +91,7 @@ def list_active_video(request):
     limit = 10
     offset = 0
     data = {
-        "status__in": ['NEW', 'UPDATED', 'IN_WORK']
+        "status__in": ('NEW', 'UPDATED', 'IN_WORK')
     }
 
     try:
@@ -110,7 +110,7 @@ def list_active_video(request):
     else:
         response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
 
-    return Response(response, status=status.HTTP_200_OK)
+    return Response({"d":response, "limit": limit, "da": data}, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(
