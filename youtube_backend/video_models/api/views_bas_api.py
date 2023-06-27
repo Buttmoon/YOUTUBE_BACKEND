@@ -169,7 +169,7 @@ def get_updated_videos(request):
     machine_license = request.data
     machine = Machine.objects.get(machine_license=machine_license)
     if machine.is_acc_machine:
-        videos = VideoData.objects.filter(Q(acc_status='UPDATED') | Q(acc_status='ON_STOP'), machine=machine.pk)
+        videos = VideoData.objects.filter(Q(acc_status='UPDATED') | Q(acc_status='ON_STOP'), acc_machine=machine.pk)
         if videos:
             for video in videos:
                 setattr(video, 'acc_status', 'IN_PROGRES')
@@ -238,7 +238,7 @@ def current_threads_on_machine(request):
 def check_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
     if machine.is_acc_machine:
-        videos = VideoData.objects.filter(machine=machine.pk, acc_status='IN_PROGRES')
+        videos = VideoData.objects.filter(acc_machine=machine.pk, acc_status='IN_PROGRES')
     else:
         videos = VideoData.objects.filter(machine=machine.pk, status='IN_PROGRES')
     video_ids = []
@@ -260,7 +260,7 @@ def check_no_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
     if machine.is_acc_machine:
         videos = VideoData.objects.filter(~Q(acc_status='IN_PROGRES'), ~Q(acc_status='UPDATED'), ~Q(acc_status='NEW'),
-                                          machine=machine.pk)
+                                          acc_machine=machine.pk)
     else:
         videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'), ~Q(status='NEW'),
                                           machine=machine.pk)
