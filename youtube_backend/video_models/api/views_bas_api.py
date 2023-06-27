@@ -22,8 +22,8 @@ def get_videos(request):
     machine_license = request.data
     machine = Machine.objects.get(machine_license=machine_license)
     queryset = VideoData.objects.filter(status='NEW',
-                                        machine=machine.pk).first()
-    serializer = VideoDataSerializer(queryset, many=False)
+                                        machine=machine.pk)
+    serializer = VideoDataSerializer(queryset, many=True)
     serializer_array = [serializer.data]
     return Response(serializer_array, status=status.HTTP_200_OK)
 

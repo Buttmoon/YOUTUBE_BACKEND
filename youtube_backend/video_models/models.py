@@ -481,3 +481,8 @@ class ClientTicket(models.Model):
     )
 
 
+class LogData(models.Model):
+    last_log = models.DateTimeField()
+
+    def __str__(self):
+        return self.last_log

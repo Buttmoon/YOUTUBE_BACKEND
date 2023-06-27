@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket
+    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket, LogData
 
 
 # Register your models here.
@@ -29,6 +29,7 @@ class FilterDataAdmin(admin.ModelAdmin):
 
 @admin.register(Machine)
 class MachineAdmin(admin.ModelAdmin):
+
     list_display = ["ip_address", "is_active", "pay_date", "is_full", 'in_use_bas', 'command_status']
 
 
@@ -76,3 +77,6 @@ class FingerprintAdmin(admin.ModelAdmin):
     search_fields = ['machine', 'value']
     list_filter = ['is_active']
     list_display = ['machine', 'value', 'is_active']
+
+
+admin.site.register(LogData)

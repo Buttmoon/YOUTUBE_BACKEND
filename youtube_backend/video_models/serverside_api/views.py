@@ -38,6 +38,7 @@ def update_errors(data, machine):
             setattr(exist_errors, 'number_of_errors', error['number_of_errors'])
             exist_errors.save()
         except Exception as ex:
+            print(ex)
             models.ErrorsFromBrowserAutomationStudio.objects.create(
                 machine=machine,
                 video=models.VideoData.objects.get(pk=error['video_id']),
