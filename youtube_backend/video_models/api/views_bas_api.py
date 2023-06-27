@@ -24,7 +24,7 @@ def get_videos(request):
 
     if machine.is_acc_machine:
         queryset = VideoData.objects.filter(acc_status='NEW',
-                                            machine=machine.pk)
+                                            acc_machine=machine.pk)
     else:
         queryset = VideoData.objects.filter(status='NEW',
                                             machine=machine.pk)
