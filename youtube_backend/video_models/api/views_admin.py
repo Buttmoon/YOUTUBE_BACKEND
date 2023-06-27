@@ -15,33 +15,12 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
     ),
 )
 @api_view(['GET'])
-def set_all_to_new(request):
-    VideoData.objects.filter(status='IN_PROGRES').update(status='NEW')
-    VideoData.objects.filter(status='UPDATED').update(status='NEW')
-    return Response({"result": True}, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='Админская конфигурация',
-    ),
-)
-@api_view(['GET'])
-def set_account_to_new(request):
-    VideoData.objects.filter(acc_status='IN_PROGRES').update(status='NEW')
-    return Response({"result": True}, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='Админская конфигурация',
-    ),
-)
-@api_view(['GET'])
 def re_setup_machine(request):
     VideoData.objects.filter(status='IN_PROGRES').update(status='NEW')
     VideoData.objects.filter(status='UPDATED').update(status='NEW')
-    Machine.objects.filter(command_status='WORK', is_acc_machine=False).update(command_status='SERVICE')
+    VideoData.objects.filter(acc_status='IN_PROGRES').update(acc_status='NEW')
+    VideoData.objects.filter(acc_status='UPDATED').update(acc_status='NEW')
+    Machine.objects.filter(command_status='WORK').update(command_status='SERVICE')
 
     return Response({"result": True}, status=status.HTTP_200_OK)
 
@@ -55,6 +34,8 @@ def re_setup_machine(request):
 def re_setup_curr_machine(request, machine_id):
     VideoData.objects.filter(machine_id=machine_id, status='IN_PROGRES').update(status='NEW')
     VideoData.objects.filter(machine_id=machine_id, status='UPDATED').update(status='NEW')
+    VideoData.objects.filter(acc_machine_id=machine_id, acc_status='IN_PROGRES').update(acc_status='NEW')
+    VideoData.objects.filter(acc_machine_id=machine_id, acc_status='UPDATED').update(acc_status='NEW')
     Machine.objects.filter(pk=machine_id, command_status='WORK', is_acc_machine=False).update(command_status='SERVICE')
 
     return Response({"result": True}, status=status.HTTP_200_OK)

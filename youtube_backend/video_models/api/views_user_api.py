@@ -231,6 +231,8 @@ def update_video(request):
     if video.tag_for_search != request.data['main_tag']:
         setattr(video, 'tag_before', video.tag_for_search)
         setattr(video, 'tag_for_search', request.data['main_tag'])
+        if video.acc_status == 'IN_PROGRES':
+            setattr(video,'acc_status', 'UPDATED')
     setattr(video, 'tags_array', request.data['tags_array'])
     # if video.threads != request.data['threads']:
     #     machine = models.Machine.objects.get(pk=video.machine)
@@ -345,11 +347,24 @@ def set_account_to_video(request):
     video_pk = request.data['id']
     try:
         video = models.VideoData.objects.get(pk=video_pk)
+
         if video.acc_status == 'NEW':
             setattr(video, 'is_acc', False)
             setattr(video, 'acc_status', 'ON_STOP')
             video.save()
             return Response({"result": True}, status=status.HTTP_200_OK)
+
+        if not video.acc_machine:
+            acc_machines = models.Machine.objects.filter(is_acc_machine=True)
+            _machine_acc = False
+            for machine in acc_machines:
+                if machine.in_use_bas < machine.max_threads - 2:
+                    _machine_acc = machine
+                    break
+            if _machine_acc:
+                setattr(video, 'acc_machine', _machine_acc)
+            else:
+                return ({"result": False, "msg": "На машинах нет места под аккаунты"})
 
         setattr(video, 'is_acc', True)
         setattr(video, 'acc_status', 'NEW')

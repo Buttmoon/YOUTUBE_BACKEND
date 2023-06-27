@@ -1,6 +1,7 @@
 from django.contrib import admin
 from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket, LogData
+    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket, LogData,\
+    InWorkAccs
 
 
 # Register your models here.
@@ -50,6 +51,13 @@ class ProxyAdmin(admin.ModelAdmin):
 
 
 @admin.register(InWork)
+class InWorkAdmin(admin.ModelAdmin):
+    search_fields = ['video__video_title', 'video__video_url']
+    list_filter = ['machine', 'video__video_title']
+    list_display = ['machine', 'video', 'thread_number']
+
+
+@admin.register(InWorkAccs)
 class InWorkAdmin(admin.ModelAdmin):
     search_fields = ['video__video_title', 'video__video_url']
     list_filter = ['machine', 'video__video_title']

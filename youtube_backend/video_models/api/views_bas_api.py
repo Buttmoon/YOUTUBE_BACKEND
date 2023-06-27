@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer, \
     VideoTitlesSerializer, FilterVideoSerializer, VideoDataTitleSerializer
-from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint, FilterData
+from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint, FilterData, InWorkAccs
 
 
 @extend_schema_view(
@@ -21,8 +21,14 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
 def get_videos(request):
     machine_license = request.data
     machine = Machine.objects.get(machine_license=machine_license)
-    queryset = VideoData.objects.filter(status='NEW',
-                                        machine=machine.pk)
+
+    if machine.is_acc_machine:
+        queryset = VideoData.objects.filter(status='NEW',
+                                            machine=machine.pk)
+    else:
+        queryset = VideoData.objects.filter(acc_status='NEW',
+                                            machine=machine.pk)
+
     serializer = VideoDataSerializer(queryset, many=True)
     serializer_array = [serializer.data]
     return Response(serializer_array, status=status.HTTP_200_OK)
@@ -38,22 +44,11 @@ def set_updated_video_data(request):
     for data in request.data['data']:
         try:
             InWork.objects.filter(video=data.split(':')[0]).delete()
-        except:
+        except Exception as ex:
+            print(ex)
             print('Already deleted')
     for data in request.data['data']:
-        print(data)
-        video_array = {
-            'id': data.split(':')[0],
-            'video_title': data.split(':')[1],
-            'video_url': data.split(':')[2] + data.split(':')[3],
-            'main_tag': data.split(':')[4],
-            'tags_array': data.split(':')[5],
-            'views': data.split(':')[6],
-            'current_view': data.split(':')[7],
-            'search_by_filter': data.split(':')[8],
-            'thread_number': data.split(':')[9]
-        }
-        video = VideoData.objects.get(pk=int(video_array['id']))
+        video = VideoData.objects.get(pk=int(data.split(':')[0]))
         machine = Machine.objects.get(pk=video.machine)
         proxy = Proxy.objects.filter(is_active=True).first()
         if video.status not in ['END', 'ON_STOP']:
@@ -173,8 +168,14 @@ def on_error(request):
 def get_updated_videos(request):
     machine_license = request.data
     machine = Machine.objects.get(machine_license=machine_license)
-    video = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'), machine=machine.pk)
-    serializer = VideoDataSerializer(video, many=True)
+    if machine.is_acc_machine:
+        videos = VideoData.objects.filter(Q(acc_status='UPDATED') | Q(acc_status='ON_STOP'), machine=machine.pk)
+        if videos:
+            for video in videos:
+                setattr(video, 'acc_status', 'IN_PROGRES')
+    else:
+        videos = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'), machine=machine.pk)
+    serializer = VideoDataSerializer(videos, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -194,10 +195,13 @@ def get_fingerprint(request):
 
 @api_view(['POST'])
 def get_rand_proxy(request):
-    machine_license = request.data['socket']
+    machine_license = request.data.get['socket']
     machine = Machine.objects.get(machine_license=machine_license)
     proxy = Proxy.objects.filter(in_use=False,
                                  linked_to_machine=machine.pk).order_by('?').first()
+    if not proxy:
+        proxy = Proxy.objects.filter(in_use=False,
+                                     linked_to_machine='135.181.115.225').order_by('?').first()
     if proxy is None:
         Proxy.objects.filter(in_use=True).update(
             in_use=False
@@ -233,7 +237,10 @@ def current_threads_on_machine(request):
 @api_view(['GET'])
 def check_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
-    videos = VideoData.objects.filter(machine=machine.pk, status='IN_PROGRES')
+    if machine.is_acc_machine:
+        videos = VideoData.objects.filter(machine=machine.pk, acc_status='IN_PROGRES')
+    else:
+        videos = VideoData.objects.filter(machine=machine.pk, status='IN_PROGRES')
     video_ids = []
     for video in videos:
         video_ids.append({"tag_for_search": video.video_title})
@@ -251,8 +258,12 @@ def check_active_video(request, machine_license):
 @api_view(['GET'])
 def check_no_active_video(request, machine_license):
     machine = Machine.objects.get(machine_license=machine_license)
-    videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'), ~Q(status='NEW'),
-                                      machine=machine.pk)
+    if machine.is_acc_machine:
+        videos = VideoData.objects.filter(~Q(acc_status='IN_PROGRES'), ~Q(acc_status='UPDATED'), ~Q(acc_status='NEW'),
+                                          machine=machine.pk)
+    else:
+        videos = VideoData.objects.filter(~Q(status='IN_PROGRES'), ~Q(status='UPDATED'), ~Q(status='NEW'),
+                                          machine=machine.pk)
     video_ids = []
     for video in videos:
         video_ids.append({"tag": video.video_title})
@@ -268,62 +279,11 @@ def check_no_active_video(request, machine_license):
     ),
 )
 @api_view(['GET'])
-def get_acc_video(request, machine_license):
-    try:
-        machine = Machine.objects.get(machine_license=machine_license)
-    except:
-        return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
-
-    queryset = VideoData.objects.filter(acc_status='NEW', is_acc=True).first()
-    serializer = VideoDataSerializer(queryset, many=False)
-    try:
-        setattr(queryset, 'acc_status', 'IN_PROGRES')
-        queryset.save()
-    except:
-        return Response({"result": False, "mag": "No acc video"}, status=status.HTTP_200_OK)
-
-    return Response([serializer.data], status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='BAS конфигурация',
-    ),
-)
-@api_view(['POST'])
-def up_acc_view(request, machine_license):
-    try:
-        machine = Machine.objects.get(machine_license=machine_license)
-        video = VideoData.objects.get(video_title=request.data['tag'])
-    except:
-        return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
-    video_tag = request.data['tag']
-    views = video.use_acc + 1
-    sts = "OK"
-    if views >= machine.acc_on_machine:
-        VideoData.objects.filter(video_title=video_tag).update(
-            use_acc=views,
-            acc_status='END'
-        )
-        sts = 'END'
-    else:
-        VideoData.objects.filter(video_title=video_tag).update(
-            use_acc=views
-        )
-
-    return Response({"result": True, 'status': sts}, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='BAS конфигурация',
-    ),
-)
-@api_view(['GET'])
 def get_machine_command_status(request, machine_license):
     try:
         machine = Machine.objects.get(machine_license=machine_license)
-    except:
+    except Exception as ex:
+        print(ex)
         return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
     if machine.command_status == 'SERVICE':
         setattr(machine, 'command_status', 'WORK')

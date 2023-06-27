@@ -191,6 +191,13 @@ class VideoData(models.Model):
         default=StatusModel.ON_STOP,
         max_length=20
     )
+    acc_machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name='acc_machine_for_video'
+    )
     tag_for_search = models.CharField(
         max_length=255
     )
@@ -280,6 +287,30 @@ class InWork(models.Model):
         VideoData,
         on_delete=models.CASCADE,
         related_name='video_at_work'
+    )
+    thread_number = models.IntegerField()
+    proxy = models.ForeignKey(
+        Proxy,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True
+    )
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+
+class InWorkAccs(models.Model):
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True
+    )
+    video = models.ForeignKey(
+        VideoData,
+        on_delete=models.CASCADE,
+        related_name='video_at_threads'
     )
     thread_number = models.IntegerField()
     proxy = models.ForeignKey(
