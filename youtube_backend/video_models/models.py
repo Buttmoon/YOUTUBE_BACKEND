@@ -175,6 +175,9 @@ class VideoData(models.Model):
     video_title = models.CharField(
         max_length=100
     )
+    time_to_watch = models.IntegerField(
+        default=0
+    )
     video_url = models.CharField(
         max_length=255,
         blank=True,

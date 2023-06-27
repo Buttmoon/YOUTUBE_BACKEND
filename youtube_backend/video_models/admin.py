@@ -31,7 +31,7 @@ class FilterDataAdmin(admin.ModelAdmin):
 @admin.register(Machine)
 class MachineAdmin(admin.ModelAdmin):
 
-    list_display = ["ip_address", "is_active", "pay_date", "is_full", 'in_use_bas', 'command_status']
+    list_display = ["updated_at", "ip_address", "is_active", "pay_date", "is_full", 'in_use_bas', 'command_status']
 
 
 @admin.register(VideoData)

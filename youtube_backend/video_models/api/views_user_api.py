@@ -405,6 +405,8 @@ def set_video_filter(request, video_id):
 
     setattr(video, "search_by_filter", filter_status)
     setattr(video, "status", 'FILTER')
+    if video.acc_status == 'IN_PROGRES':
+        setattr(video, "acc_status", 'FILTER')
     video.save()
 
     return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})

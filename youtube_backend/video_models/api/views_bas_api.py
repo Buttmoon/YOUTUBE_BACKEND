@@ -299,8 +299,14 @@ def get_fileter_videos(request, machine_license):
         machine = Machine.objects.get(machine_license=machine_license)
     except:
         return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
-    queryset = VideoData.objects.filter(status='FILTER', machine=machine)
-    print(queryset)
+    if machine.is_acc_machine:
+        queryset = VideoData.objects.filter(acc_status='FILTER', acc_machine=machine)
+        for video in queryset:
+            setattr(video, 'acc_status', 'IN_PROGRES')
+            video.save()
+    else:
+        queryset = VideoData.objects.filter(status='FILTER', machine=machine)
+
     serializer = FilterVideoSerializer(queryset, many=True)
     if len(serializer.data):
         VideoData.objects.filter(status='FILTER',
@@ -318,7 +324,10 @@ def stop_filter(request, machine_license):
         machine = Machine.objects.get(machine_license=machine_license)
     except:
         return Response({"result": False, "msg": "Wrong machine"}, status=status.HTTP_404_NOT_FOUND)
-    videos_to_filter = VideoData.objects.filter(machine=machine, search_by_filter=True)
+    if machine.is_acc_machine:
+        videos_to_filter = VideoData.objects.filter(acc_machine=machine, search_by_filter=True)
+    else:
+        videos_to_filter = VideoData.objects.filter(machine=machine, search_by_filter=True)
     video_arr = []
     print(videos_to_filter)
     for video in videos_to_filter:
