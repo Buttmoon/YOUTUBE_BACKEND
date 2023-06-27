@@ -195,7 +195,7 @@ def get_fingerprint(request):
 
 @api_view(['POST'])
 def get_rand_proxy(request):
-    machine_license = request.data.get['socket']
+    machine_license = request.data['socket']
     machine = Machine.objects.get(machine_license=machine_license)
     proxy = Proxy.objects.filter(in_use=False,
                                  linked_to_machine=machine.pk).order_by('?').first()
