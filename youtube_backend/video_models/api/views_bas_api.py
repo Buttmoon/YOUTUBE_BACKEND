@@ -25,6 +25,10 @@ def get_videos(request):
     if machine.is_acc_machine:
         queryset = VideoData.objects.filter(acc_status='NEW',
                                             acc_machine=machine.pk)
+        if queryset:
+            for video in queryset:
+                setattr(video, 'acc_status', 'IN_PROGRES')
+                video.save()
     else:
         queryset = VideoData.objects.filter(status='NEW',
                                             machine=machine.pk)
@@ -173,6 +177,7 @@ def get_updated_videos(request):
         if videos:
             for video in videos:
                 setattr(video, 'acc_status', 'IN_PROGRES')
+                video.save()
     else:
         videos = VideoData.objects.filter(Q(status='UPDATED') | Q(status='ON_STOP'), machine=machine.pk)
     serializer = VideoDataSerializer(videos, many=True)
