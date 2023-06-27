@@ -23,10 +23,10 @@ def get_videos(request):
     machine = Machine.objects.get(machine_license=machine_license)
 
     if machine.is_acc_machine:
-        queryset = VideoData.objects.filter(status='NEW',
+        queryset = VideoData.objects.filter(acc_status='NEW',
                                             machine=machine.pk)
     else:
-        queryset = VideoData.objects.filter(acc_status='NEW',
+        queryset = VideoData.objects.filter(status='NEW',
                                             machine=machine.pk)
 
     serializer = VideoDataSerializer(queryset, many=True)
