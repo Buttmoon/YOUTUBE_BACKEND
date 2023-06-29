@@ -271,7 +271,7 @@ def check_no_active_video(request, machine_license):
                                           machine=machine.pk)
     video_ids = []
     for video in videos:
-        video_ids.append({"tag": video.video_title})
+        video_ids.append({"id": video.id})
 
     serializer = VideoTitlesSerializer(video_ids, many=True)
 

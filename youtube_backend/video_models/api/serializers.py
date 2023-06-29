@@ -5,8 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint, UserProfile, \
-    ClientTicket
+from ..models import VideoData, InWork, Machine, ErrorsFromBrowserAutomationStudio, BASFingerprint, UserProfile
 
 
 class VideoDataSerializer(serializers.ModelSerializer):
@@ -17,14 +16,14 @@ class VideoDataSerializer(serializers.ModelSerializer):
         if data['threads'] < machine.max_threads and machine.in_use + data['threads'] <= machine.max_threads:
             check_value = machine.in_use + data['threads']
             if machine.max_threads - 1 == check_value:
-                VideoData.objects.create(
+                new_video = VideoData.objects.create(
                     video_title=data['video_title'],
                     video_url=data['video_url'],
                     tag_for_search=data['tag_for_search'],
                     tags_array=data['tags_array'],
                     views=data['views'],
                     threads=data['threads'],
-                    comment=data['comment'],
+                    comment=data['comment'] if data.get('comment') else "",
                     machine=machine,
                     created_by=data['created_by'],
                     video_on_client_machine=True
@@ -34,16 +33,16 @@ class VideoDataSerializer(serializers.ModelSerializer):
                     is_full=True
                 )
 
-                return True
+                return new_video
             elif machine.max_threads - 1 > check_value:
-                VideoData.objects.create(
+                new_video = VideoData.objects.create(
                     video_title=data['video_title'],
                     video_url=data['video_url'],
                     tag_for_search=data['tag_for_search'],
                     tags_array=data['tags_array'],
                     views=data['views'],
                     threads=data['threads'],
-                    comment=data['comment'],
+                    comment=data['comment'] if data.get('comment') else "",
                     machine=machine,
                     created_by=data['created_by'],
                     video_on_client_machine=True
@@ -51,7 +50,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
                 Machine.objects.filter(pk=machine.pk).update(
                     in_use=check_value,
                 )
-                return True
+                return new_video
             elif machine.max_threads < check_value:
                 return False
 
@@ -63,16 +62,17 @@ class VideoDataSerializer(serializers.ModelSerializer):
         data = self.validated_data
         for item in machine:
             check_value = item.in_use + data['threads']
+
             if data['threads'] < item.max_threads and check_value <= item.max_threads:
                 if check_value < item.max_threads-1:
-                    VideoData.objects.create(
+                    new_video = VideoData.objects.create(
                         video_title=data['video_title'],
                         video_url=data['video_url'],
                         tag_for_search=data['tag_for_search'],
                         tags_array=data['tags_array'],
                         views=data['views'],
                         threads=data['threads'],
-                        comment=data['comment'],
+                        comment=data['comment'] if data.get('comment') else "",
                         machine=item,
                         created_by=data['created_by']
                     )
@@ -80,16 +80,16 @@ class VideoDataSerializer(serializers.ModelSerializer):
                         in_use=item.in_use + data['threads'],
                         is_full=False
                     )
-                    return True
+                    return new_video
                 elif item.max_threads-1 == check_value:
-                    VideoData.objects.create(
+                    new_video = VideoData.objects.create(
                         video_title=data['video_title'],
                         video_url=data['video_url'],
                         tag_for_search=data['tag_for_search'],
                         tags_array=data['tags_array'],
                         views=data['views'],
                         threads=data['threads'],
-                        comment=data['comment'],
+                        comment=data['comment'] if data.get('comment') else "",
                         machine=item,
                         created_by=data['created_by']
                     )
@@ -97,7 +97,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
                         in_use=item.in_use + data['threads'],
                         is_full=True
                     )
-                    return True
+                    return new_video
         return False
 
     class Meta:
@@ -319,17 +319,6 @@ class FilterVideoSerializer(serializers.ModelSerializer):
     class Meta:
         model = VideoData
         fields = ["video_title"]
-
-
-class ClientTicketSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ClientTicket
-        fields = "__all__"
-
-
-class ClientTicketResponse(serializers.Serializer):
-    result = serializers.BooleanField
-    data = ClientTicketSerializer(many=False)
 
 
 VIDEO_STATUS = (

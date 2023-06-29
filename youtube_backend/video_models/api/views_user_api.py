@@ -1,16 +1,81 @@
-import os
-
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
-from django.http.multipartparser import MultiPartParser
+from django.db import transaction
 from drf_spectacular.utils import extend_schema_view, extend_schema
-from rest_framework import status, views
+from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
+import requests
 from video_models.api import serializers
 from video_models import models
+import datetime
+
+
+def update_video_data():
+    machines = models.Machine.objects.filter(is_active=True)
+    if machines:
+        for machine in machines:
+            data_log = None
+
+            try:
+                data_log = models.LogData.objects.get(machine=machine)
+                time_check = data_log.last_log.hour + 3
+                current_time = datetime.datetime.now().hour
+                if time_check - current_time == 0:
+                    return True
+            except Exception as ex:
+                print(ex)
+
+            url = f'http://{machine.pk}:{machine.port}/api/v1/get_videos/'
+            try:
+                answer = requests.get(url).json()
+            except Exception as ex:
+                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+            url = f'http://{machine.pk}:{machine.port}/api/v1/get_errors/'
+            try:
+                error_answer = requests.get(url).json()
+                if error_answer.get('data'):
+                    for error in error_answer['data']:
+                        check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
+                            machine=machine,
+                            video_id=error['video_site_id'],
+                            error_type=error['error_type'],
+                            error_text=error['error_text'],
+                        )
+                        if check_error:
+                            check_error = check_error.first()
+                            check_error.update(
+                                number_of_errors=check_error.number_of_errors + error['number_of_errors']
+                            )
+                        else:
+                            models.ErrorsFromBrowserAutomationStudio.objects.create(
+                                machine=machine,
+                                video_id=error['video_site_id'],
+                                error_type=error['error_type'],
+                                error_text=error['error_text'],
+                                number_of_errors=error['number_of_errors']
+                            )
+            except Exception as ex:
+                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+            if answer.get('data'):
+                for video in answer['data']:
+                    models.VideoData.objects.filter(
+                        pk=video['id']
+                    ).update(
+                        current_view=video['views']
+                    )
+                if not data_log:
+                    models.LogData.objects.create(
+                        machine=machine
+                    )
+                else:
+                    setattr(data_log, 'last_log', datetime.datetime.now().time())
+                    data_log.save()
+
+    return True
 
 
 # new_video
@@ -58,6 +123,7 @@ def list_archive_video(request):
     data = {
         "status__in": ['END', 'ON_STOP']
     }
+    update_video_data()
 
     try:
         data['machine_id'] = models.ClientUser.objects.get(user=user).machine_id
@@ -94,6 +160,7 @@ def list_active_video(request):
     data = {
         "status__in": ('NEW', 'UPDATED', 'IN_PROGRES')
     }
+    update_video_data()
 
     try:
         data['machine_id'] = models.ClientUser.objects.get(user=user).machine_id
@@ -128,6 +195,7 @@ def list_filter_video(request):
     limit = 10
     offset = 0
     data = {}
+    update_video_data()
 
     try:
         data['machine_id'] = models.ClientUser.objects.get(user=user).machine_id
@@ -151,7 +219,98 @@ def list_filter_video(request):
     return Response(response, status=status.HTTP_200_OK)
 
 
-# client part
+@extend_schema_view(
+    post=extend_schema(
+        description='Добавление нового видео',
+        request=serializers.VideoDataSerializer,
+        responses=serializers.ResultTrueForSwagger
+    ),
+)
+@transaction.atomic
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def add_video(request):
+    new_video = request.data
+    user = User.objects.get(username=request.user)
+    try:
+        client_machine = models.ClientUser.objects.get(user=user).machine
+        new_video['tag_for_search'] = new_video['main_tag']
+        new_video['created_by'] = user.pk
+
+        serializer = serializers.VideoDataSerializer(data=new_video, many=False)
+        serializer.is_valid(raise_exception=True)
+
+        new_video = serializer.client_create(client_machine.pk)
+
+        if new_video:
+            url = f'http://{new_video.machine.pk}:{new_video.machine.port}/api/v1/add_videos/'
+            send_data = {
+                "video_title": new_video.video_title,
+                "site_id": new_video.pk,
+                "tag_for_search": new_video.tag_for_search,
+                "count_threads": new_video.threads,
+                "views": new_video.views,
+                "tags_array": new_video.tags_array,
+                "search_by_filter": new_video.search_by_filter
+            }
+            try:
+                answer = requests.post(url, json=send_data).json()
+            except Exception as ex:
+                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+            if not answer.get('result'):
+                models.VideoData.objects.get(pk=send_data['site_id']).delete()
+                setattr(new_video.machine, "in_use", answer.get('count'))
+                setattr(new_video.machine, "is_full", True)
+                new_video.machine.save()
+                return Response({"result": False, "msg": "Видео не было добавлено"})
+            setattr(new_video, 'status', 'IN_PROGRES')
+            new_video.save()
+            return Response({"result": True}, status=status.HTTP_200_OK)
+
+        else:
+            return Response({"result": False, "msg": "Не достаточно свобного места"})
+    except Exception as ex:
+        print(ex)
+
+    new_video['tag_for_search'] = new_video['main_tag']
+    new_video['created_by'] = user.pk
+
+    serializer = serializers.VideoDataSerializer(data=new_video, many=False)
+    serializer.is_valid(raise_exception=True)
+
+    new_video = serializer.create()
+    if new_video:
+        url = f'http://{new_video.machine.pk}:{new_video.machine.port}/api/v1/add_videos/'
+        send_data = {
+            "video_title": new_video.video_title,
+            "site_id": new_video.pk,
+            "tag_for_search": new_video.tag_for_search,
+            "count_threads": new_video.threads,
+            "views": new_video.views,
+            "tags_array": new_video.tags_array,
+            "search_by_filter": new_video.search_by_filter
+        }
+        try:
+            answer = requests.post(url, json=send_data).json()
+        except Exception as ex:
+            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+        if not answer.get('result'):
+            models.VideoData.objects.get(pk=send_data['site_id']).delete()
+            setattr(new_video.machine, "in_use", answer.get('count'))
+            setattr(new_video.machine, "is_full", True)
+            new_video.machine.save()
+            return Response({"result": False, "msg": "Видео не было добавлено"})
+
+        setattr(new_video, 'status', 'IN_PROGRES')
+        new_video.save()
+        return Response({"result": True}, status=status.HTTP_200_OK)
+
+    return Response({"result": False, "msg": "Не достаточно свобного места"})
+
+
+# НАДО УБРАТЬ К ХУЯМ ЭТО
 @extend_schema_view(
     get=extend_schema(
         description='Получить все видео',
@@ -173,6 +332,7 @@ def get_all_video(request):
     queryset = models.VideoData.objects.filter(video_on_client_machine=False).order_by('-id')
     serializer = serializers.GetRequestVideoDataSerializer(queryset, many=True)
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
+# НАДО УБРАТЬ К ХУЯМ ЭТО
 
 
 @extend_schema_view(
@@ -188,29 +348,22 @@ def stop_video(request):
     try:
         video = models.VideoData.objects.get(pk=request.data['video_id'])
     except Exception as ex:
-        return Response({"result": False, "message": "Видео не существует", "msg": f'{ex}'},
+        return Response({"result": False, "msg": "Видео не существует.", "error": f'{ex}'},
                         status=status.HTTP_400_BAD_REQUEST)
+
+    url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/stop_video/'
+    try:
+        answer = requests.post(url, json={"id": video.pk}).json()
+    except Exception as ex:
+        return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+    if not answer.get('result'):
+        return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."}, status=status.HTTP_200_OK)
 
     setattr(video, 'status', 'ON_STOP')
     video.save()
-    machine = models.Machine.objects.get(pk=video.machine)
-    value = 0
-    if video.threads > 0:
-        value = machine.in_use - video.threads
-    else:
-        value = machine.in_use
-
-    is_full = True
-
-    if value < machine.in_use:
-        is_full = False
-
-    models.Machine.objects.filter(pk=video.machine).update(
-        in_use=value,
-        is_full=is_full
-    )
-    models.InWork.objects.filter(video_id=video.pk).delete()
-
+    setattr(video.machine, 'in_use', answer.get('count'))
+    video.machine.save()
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -225,76 +378,38 @@ def stop_video(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def update_video(request):
-    user = User.objects.get(username=request.user)
+    user = request.user
     video = models.VideoData.objects.get(pk=request.data['video_id'])
 
     if video.tag_for_search != request.data['main_tag']:
         setattr(video, 'tag_before', video.tag_for_search)
         setattr(video, 'tag_for_search', request.data['main_tag'])
         if video.acc_status == 'IN_PROGRES':
-            setattr(video,'acc_status', 'UPDATED')
-    setattr(video, 'tags_array', request.data['tags_array'])
-    # if video.threads != request.data['threads']:
-    #     machine = models.Machine.objects.get(pk=video.machine)
-    #     if video.threads > request.data['threads']:
-    #         dif = video.threads - request.data['threads']
-    #         setattr(machine, 'in_use', machine.in_use - dif)
-    #
-    #     else:
-    #         dif = request.data['threads'] - video.threads
-    #         setattr(machine, 'in_use', machine.in_use + dif)
-    #     if machine.in_use > machine.max_threads:
-    #         return Response({"result": False, "mag": "To many threads was setup"}, status=status.HTTP_200_OK)
-    #     machine.save()
-    #     setattr(video, 'threads', request.data['threads'])
+            setattr(video, 'acc_status', 'UPDATED')
+    setattr(video, 'tags_array', request.data['tags_array'] if request.data.get('tags_array') else video.tags_array)
+    if video.threads != request.data['threads']:
+        if video.machine.max_threads >= request.data['threads'] + video.machine.in_use - video.threads:
+            setattr(video.machine, 'in_use', request.data['threads'] + video.machine.in_use - video.threads)
+            setattr(video, 'threads', request.data['threads'])
+        else:
+            return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
+    url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/update_records/'
+    try:
+        answer = requests.post(url, json=request.data).json()
+    except Exception as ex:
+        return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+    if not answer.get("result"):
+        setattr(video.machine, 'in_use', request.data['count'])
+        video.machine.save()
+        return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
 
-    setattr(video, 'status', 'UPDATED')
-    setattr(video, 'comment', request.data['comment'])
+    setattr(video.machine, "in_use", answer.get('count'))
+    video.machine.save()
+
+    setattr(video, 'comment', request.data['comment'] if request.data.get('comment') else video.comment)
     setattr(video, 'updated_by', user)
     video.save()
     return Response({"result": True}, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='Добавление нового видео',
-        request=serializers.VideoDataSerializer,
-        responses=serializers.ResultTrueForSwagger
-    ),
-)
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def add_video(request):
-    new_video = request.data
-    user = User.objects.get(username=request.user)
-    try:
-        client_machine = models.ClientUser.objects.get(user=user).machine
-        new_video['tag_for_search'] = new_video['main_tag']
-        new_video['created_by'] = user.pk
-
-        check = models.VideoData.objects.filter(video_url=new_video['video_url'])
-        if len(check) != 0:
-            return Response({"result": False, "msg": "Already exist"})
-
-        serializer = serializers.VideoDataSerializer(data=new_video, many=False)
-        serializer.is_valid(raise_exception=True)
-        if serializer.client_create(client_machine.pk):
-            return Response({"result": True}, status=status.HTTP_200_OK)
-        else:
-            return Response({"result": False, "msg": "Not enough free threads"})
-    except Exception as ex:
-        print(ex)
-
-    new_video['tag_for_search'] = new_video['main_tag']
-    new_video['created_by'] = user.pk
-
-    serializer = serializers.VideoDataSerializer(data=new_video, many=False)
-    serializer.is_valid(raise_exception=True)
-
-    if serializer.create():
-        return Response({"result": True}, status=status.HTTP_200_OK)
-
-    return Response({"result": False, "msg": "Not enough free threads"})
 
 
 @extend_schema_view(
@@ -335,6 +450,7 @@ def get_user_data(request):
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+# Придумать реалзацию
 @extend_schema_view(
     post=extend_schema(
         description='Включить/отключить продвижение через аккаунт',
@@ -374,6 +490,7 @@ def set_account_to_video(request):
                         status=status.HTTP_400_BAD_REQUEST)
 
     return Response({"result": True}, status=status.HTTP_200_OK)
+# Придумать реалзацию
 
 
 @api_view(["GET"])
@@ -405,7 +522,13 @@ def set_video_filter(request, video_id):
 
     setattr(video, "search_by_filter", filter_status)
     setattr(video, "status", 'FILTER')
-    if video.acc_status == 'IN_PROGRES':
+
+    if filter_status:
+        url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/set_filter/{video.pk}/'
+        try:
+            answer = requests.get(url).json()
+        except Exception as ex:
+            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
         setattr(video, "acc_status", 'FILTER')
     video.save()
 

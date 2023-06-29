@@ -1,3 +1,6 @@
+import datetime
+
+import requests
 from django.db.models import Q
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status
@@ -6,7 +9,68 @@ from rest_framework.response import Response
 
 from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer, \
     VideoTitlesSerializer
-from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint
+from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint, LogData
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Админская конфигурация',
+    ),
+)
+@api_view(['GET'])
+def send_fingerprints(request):
+    machines = Machine.objects.filter(is_active=True)
+    if machines:
+        for machine in machines:
+            url = f'http://{machine.pk}:{machine.port}/api/v1/set_fingerprint/{BASFingerprint.objects.get(machine=machine).value}/'
+            try:
+                answer = requests.get(url).json()
+            except Exception as ex:
+                return Response({"result": False, "msg": "Нет связи с сервером", "Error": ex})
+
+    return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description='Админская конфигурация',
+    ),
+)
+@api_view(['GET'])
+def trigger_update_video_data(request):
+    machines = Machine.objects.filter(is_active=True)
+    if machines:
+        for machine in machines:
+            data_log = None
+
+            try:
+                data_log = LogData.objects.get(machine=machine)
+
+            except Exception as ex:
+                print(ex)
+
+            url = f'http://{machine.pk}:{machine.port}/api/v1/get_videos/'
+            try:
+                answer = requests.get(url).json()
+            except Exception as ex:
+                return Response({"result": False, "msg": "Нет связи с сервером", "Error": ex})
+
+            if answer.get('data'):
+                for video in answer['data']:
+                    VideoData.objects.filter(
+                        pk=video['id']
+                    ).update(
+                        current_view=video['views']
+                    )
+                if not data_log:
+                    LogData.objects.create(
+                        machine=machine
+                    )
+                else:
+                    setattr(data_log, 'last_log', datetime.datetime.now().time())
+                    data_log.save()
+
+    return Response({"result": True}, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(

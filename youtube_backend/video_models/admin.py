@@ -1,17 +1,10 @@
 from django.contrib import admin
 from .models import Machine, VideoData, Proxy, InWork, MachineStatus, \
-    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser, ClientTicket, LogData,\
+    ErrorsFromBrowserAutomationStudio, UserProfile, BASFingerprint, FilterData, ClientUser,  LogData,\
     InWorkAccs
 
 
 # Register your models here.
-
-
-@admin.register(ClientTicket)
-class ClientTicketAdmin(admin.ModelAdmin):
-    list_filter = ["status"]
-    search_fields = ["client", "title"]
-    list_display = ["client", "title", "status", "created_at"]
 
 
 @admin.register(ClientUser)
@@ -30,16 +23,15 @@ class FilterDataAdmin(admin.ModelAdmin):
 
 @admin.register(Machine)
 class MachineAdmin(admin.ModelAdmin):
-
-    list_display = ["updated_at", "ip_address", "is_active", "pay_date", "is_full", 'in_use_bas', 'command_status']
+    list_display = ["updated_at", "ip_address", "is_active", "pay_date", "is_full", 'in_use', 'command_status']
 
 
 @admin.register(VideoData)
 class VideoDataAdmin(admin.ModelAdmin):
     search_fields = ['video_title', 'video_url', "is_acc"]
-    list_filter = ['search_by_filter', "acc_status", "machine", "status", "acc_machine"]
-    list_display = ['video_title', 'video_url', 'created_by', 'views', 'current_view',
-                    'threads', 'status', 'created_at', 'machine']
+    list_filter = ['search_by_filter', "acc_status", "status", "machine", "acc_machine"]
+    list_display = ['id', 'video_title', 'tag_for_search', 'current_view',
+                    'threads', 'status', 'created_at', 'created_by']
 
 
 @admin.register(Proxy)
@@ -87,4 +79,8 @@ class FingerprintAdmin(admin.ModelAdmin):
     list_display = ['machine', 'value', 'is_active']
 
 
-admin.site.register(LogData)
+@admin.register(LogData)
+class LogDataAdmin(admin.ModelAdmin):
+    list_display = ['machine', 'last_log']
+
+

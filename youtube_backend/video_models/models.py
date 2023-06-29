@@ -477,46 +477,12 @@ class ClientUser(models.Model):
     )
 
 
-class ClientTicket(models.Model):
-    class StatusModel(models.TextChoices):
-        NEW = 'NEW', _('Новая')
-        IN_PROGRES = 'IN_PROGRES', _('В работе')
-        END = 'END', _('Закончена')
-
-    client = models.ForeignKey(
-        User,
+class LogData(models.Model):
+    last_log = models.DateTimeField(
+        auto_now=True
+    )
+    machine = models.ForeignKey(
+        Machine,
         on_delete=models.CASCADE
     )
-    title = models.CharField(
-        max_length=255
-    )
-    message = models.TextField()
-    contact_data = models.TextField()
-    site_answer = models.TextField(
-        blank=True,
-        null=True
-    )
-    status = models.CharField(
-        max_length=30,
-        choices=StatusModel.choices,
-        default=StatusModel.NEW
-    )
-    created_at = models.DateTimeField(
-        auto_now_add=True,
-        blank=True,
-        null=True,
-        editable=True
-    )
-    updated_at = models.DateTimeField(
-        auto_now=True,
-        blank=True,
-        null=True,
-        editable=True
-    )
 
-
-class LogData(models.Model):
-    last_log = models.DateTimeField()
-
-    def __str__(self):
-        return self.last_log
