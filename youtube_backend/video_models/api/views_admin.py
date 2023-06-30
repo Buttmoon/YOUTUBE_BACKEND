@@ -20,15 +20,16 @@ from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprin
 @api_view(['GET'])
 def send_fingerprints(request):
     machines = Machine.objects.filter(is_active=True)
+    data = []
     if machines:
         for machine in machines:
-            url = f'http://{machine.pk}:{machine.port}/api/v1/set_fingerprint/{BASFingerprint.objects.get(machine=machine).value}/'
+            url = f'http://{machine.pk}/api/v1/set_fingerprint/{BASFingerprint.objects.get(machine=machine).value}/'
             try:
                 answer = requests.get(url).json()
             except Exception as ex:
-                return Response({"result": False, "msg": "Нет связи с сервером", "Error": ex})
+                data.append(machine.pk)
 
-    return Response({"result": True}, status=status.HTTP_200_OK)
+    return Response({"result": True, "no_active_machine": data}, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(
@@ -49,11 +50,13 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 print(ex)
 
-            url = f'http://{machine.pk}:{machine.port}/api/v1/get_videos/'
+            url = f'http://{machine.pk}/api/v1/get_videos/'
             try:
                 answer = requests.get(url).json()
             except Exception as ex:
-                return Response({"result": False, "msg": "Нет связи с сервером", "Error": ex})
+                setattr(machine, 'is_active', False)
+                machine.save()
+                answer = None
 
             if answer.get('data'):
                 for video in answer['data']:
