@@ -251,7 +251,7 @@ def add_video(request):
                 "video_title": new_video.video_title,
                 "site_id": new_video.pk,
                 "tag_for_search": new_video.tag_for_search,
-                "count_threads": new_video.threads,
+                "count_threads": request.data['threads'],
                 "views": new_video.views,
                 "tags_array": new_video.tags_array,
                 "search_by_filter": new_video.search_by_filter
