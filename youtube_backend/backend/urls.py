@@ -10,7 +10,7 @@ urlpatterns = [
     path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('admin/', admin.site.urls),
     path('api/v1/', include('video_models.api.urls_user')),
-    path('api/v1/', include('video_models.api.urls_bas')),
+    # path('api/v1/', include('video_models.api.urls_bas')),
     path('api/v1/',  include('video_models.api.urls_tasks')),
     path('api/admin/',  include('video_models.api.urls_admin')),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
