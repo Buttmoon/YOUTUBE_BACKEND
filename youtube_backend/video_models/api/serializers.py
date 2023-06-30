@@ -58,7 +58,7 @@ class VideoDataSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self):
-        machine = Machine.objects.filter(is_full=False, is_active=True, is_client_machine=False).order_by('-in_use')
+        machine = Machine.objects.filter(is_full=False, is_acc_machine=False, is_active=True, is_client_machine=False).order_by('-in_use')
         data = self.validated_data
         for item in machine:
             check_value = item.in_use + data['threads']
