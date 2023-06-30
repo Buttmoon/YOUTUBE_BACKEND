@@ -508,6 +508,8 @@ def set_account_to_video(request):
             url = f'http://{video.acc_machine.pk}/api/v1/stop_video/'
             try:
                 answer = requests.post(url, json={"id": video.pk}).json()
+                setattr(video.acc_machine, "in_use", video.acc_machine.in_use - 2)
+                video.acc_machine.save()
             except Exception as ex:
                 setattr(video.acc_machine, 'is_active', False)
                 video.acc_machine.save()
@@ -522,10 +524,10 @@ def set_account_to_video(request):
             return Response({"result": True}, status=status.HTTP_200_OK)
 
         if not video.acc_machine:
-            acc_machines = models.Machine.objects.filter(is_acc_machine=True)
+            acc_machines = models.Machine.objects.filter(is_active=True, is_acc_machine=True)
             _machine_acc = False
             for machine in acc_machines:
-                if machine.in_use_bas < machine.max_threads - 2:
+                if machine.in_use < machine.max_threads - 2:
                     _machine_acc = machine
                     break
             if _machine_acc:
@@ -542,6 +544,8 @@ def set_account_to_video(request):
                 }
                 try:
                     answer = requests.post(url, json=send_data).json()
+                    setattr(_machine_acc, "in_use", _machine_acc.in_use+2)
+                    _machine_acc.save()
                 except Exception as ex:
                     setattr(_machine_acc, "is_active", False)
                     _machine_acc.save()
