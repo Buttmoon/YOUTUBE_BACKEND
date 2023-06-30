@@ -27,13 +27,15 @@ def update_video_data():
             except Exception as ex:
                 print(ex)
 
-            url = f'http://{machine.pk}:{machine.port}/api/v1/get_videos/'
+            url = f'http://{machine.pk}/api/v1/get_videos/'
             try:
                 answer = requests.get(url).json()
             except Exception as ex:
-                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+                answer = None
+                setattr(machine, 'is_active', False)
+                machine.save()
 
-            url = f'http://{machine.pk}:{machine.port}/api/v1/get_errors/'
+            url = f'http://{machine.pk}/api/v1/get_errors/'
             try:
                 error_answer = requests.get(url).json()
                 if error_answer.get('data'):
@@ -58,7 +60,8 @@ def update_video_data():
                                 number_of_errors=error['number_of_errors']
                             )
             except Exception as ex:
-                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+                setattr(machine, 'is_active', False)
+                machine.save()
 
             if answer.get('data'):
                 for video in answer['data']:
@@ -243,7 +246,7 @@ def add_video(request):
         new_video = serializer.client_create(client_machine.pk)
 
         if new_video:
-            url = f'http://{new_video.machine.pk}:{new_video.machine.port}/api/v1/add_videos/'
+            url = f'http://{new_video.machine.pk}/api/v1/add_videos/'
             send_data = {
                 "video_title": new_video.video_title,
                 "site_id": new_video.pk,
@@ -256,6 +259,8 @@ def add_video(request):
             try:
                 answer = requests.post(url, json=send_data).json()
             except Exception as ex:
+                setattr(new_video.machine, "is_active", False)
+                new_video.machine.save()
                 return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
 
             if not answer.get('result'):
@@ -281,7 +286,7 @@ def add_video(request):
 
     new_video = serializer.create()
     if new_video:
-        url = f'http://{new_video.machine.pk}:{new_video.machine.port}/api/v1/add_videos/'
+        url = f'http://{new_video.machine.pk}/api/v1/add_videos/'
         send_data = {
             "video_title": new_video.video_title,
             "site_id": new_video.pk,
@@ -294,6 +299,8 @@ def add_video(request):
         try:
             answer = requests.post(url, json=send_data).json()
         except Exception as ex:
+            setattr(new_video.machine, 'is_active', False)
+            new_video.machine.save()
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
 
         if not answer.get('result'):
@@ -351,10 +358,12 @@ def stop_video(request):
         return Response({"result": False, "msg": "Видео не существует.", "error": f'{ex}'},
                         status=status.HTTP_400_BAD_REQUEST)
 
-    url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/stop_video/'
+    url = f'http://{video.machine.pk}/api/v1/stop_video/'
     try:
         answer = requests.post(url, json={"id": video.pk}).json()
     except Exception as ex:
+        setattr(video.machine,'is_active', False)
+        video.machine.save()
         return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
 
     if not answer.get('result'):
@@ -393,10 +402,12 @@ def update_video(request):
             setattr(video, 'threads', request.data['threads'])
         else:
             return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
-    url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/update_records/'
+    url = f'http://{video.machine.pk}/api/v1/update_records/'
     try:
         answer = requests.post(url, json=request.data).json()
     except Exception as ex:
+        setattr(video.machine, 'is_active', False)
+        video.machine.save()
         return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
     if not answer.get("result"):
         setattr(video.machine, 'in_use', request.data['count'])
@@ -524,10 +535,12 @@ def set_video_filter(request, video_id):
     setattr(video, "status", 'FILTER')
 
     if filter_status:
-        url = f'http://{video.machine.pk}:{video.machine.port}/api/v1/set_filter/{video.pk}/'
+        url = f'http://{video.machine.pk}/api/v1/set_filter/{video.pk}/'
         try:
             answer = requests.get(url).json()
         except Exception as ex:
+            setattr(video.machine,'is_active', False)
+            video.machine.save()
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
         setattr(video, "acc_status", 'FILTER')
     video.save()
