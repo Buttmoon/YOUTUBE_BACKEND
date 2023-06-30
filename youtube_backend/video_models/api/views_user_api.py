@@ -358,6 +358,19 @@ def stop_video(request):
         return Response({"result": False, "msg": "Видео не существует.", "error": f'{ex}'},
                         status=status.HTTP_400_BAD_REQUEST)
 
+    if video.acc_machine and video.acc_status == "NEW":
+        url = f'http://{video.acc_machine.pk}/api/v1/stop_video/'
+        try:
+            answer = requests.post(url, json={"id": video.pk}).json()
+        except Exception as ex:
+            setattr(video.acc_machine, 'is_active', False)
+            video.acc_machine.save()
+            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+        if not answer.get('result'):
+            return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."},
+                            status=status.HTTP_200_OK)
+
     url = f'http://{video.machine.pk}/api/v1/stop_video/'
     try:
         answer = requests.post(url, json={"id": video.pk}).json()
@@ -402,6 +415,22 @@ def update_video(request):
             setattr(video, 'threads', request.data['threads'])
         else:
             return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
+
+    if video.acc_machine and video.acc_status == "NEW":
+        url = f'http://{video.acc_machine.pk}/api/v1/update_records/'
+        try:
+            data = request.data
+            data['threads'] = 2
+            answer = requests.post(url, json=request.data).json()
+        except Exception as ex:
+            setattr(video.acc_machine, 'is_active', False)
+            video.acc_machine.save()
+            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+        if not answer.get("result"):
+            setattr(video.acc_machine, 'in_use', request.data['count'])
+            video.acc_machine.save()
+            return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
+
     url = f'http://{video.machine.pk}/api/v1/update_records/'
     try:
         answer = requests.post(url, json=request.data).json()
@@ -476,6 +505,17 @@ def set_account_to_video(request):
         video = models.VideoData.objects.get(pk=video_pk)
 
         if video.acc_status == 'NEW':
+            url = f'http://{video.acc_machine.pk}/api/v1/stop_video/'
+            try:
+                answer = requests.post(url, json={"id": video.pk}).json()
+            except Exception as ex:
+                setattr(video.acc_machine, 'is_active', False)
+                video.acc_machine.save()
+                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+            if not answer.get('result'):
+                return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."},
+                                status=status.HTTP_200_OK)
             setattr(video, 'is_acc', False)
             setattr(video, 'acc_status', 'ON_STOP')
             video.save()
@@ -490,6 +530,30 @@ def set_account_to_video(request):
                     break
             if _machine_acc:
                 setattr(video, 'acc_machine', _machine_acc)
+                url = f'http://{_machine_acc.pk}/api/v1/add_videos/'
+                send_data = {
+                    "video_title": video.video_title,
+                    "site_id": video.pk,
+                    "tag_for_search": video.tag_for_search,
+                    "count_threads": 2,
+                    "views": video.views,
+                    "tags_array": video.tags_array,
+                    "search_by_filter": video.search_by_filter
+                }
+                try:
+                    answer = requests.post(url, json=send_data).json()
+                except Exception as ex:
+                    setattr(_machine_acc, "is_active", False)
+                    _machine_acc.save()
+                    return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+                if not answer.get('result'):
+                    models.VideoData.objects.get(pk=send_data['site_id']).delete()
+                    setattr(_machine_acc, "in_use", answer.get('count'))
+                    setattr(_machine_acc, "is_full", True)
+                    _machine_acc.save()
+                    return Response({"result": False, "msg": "Видео не было добавлено"})
+
             else:
                 return ({"result": False, "msg": "На машинах нет места под аккаунты"})
 
@@ -535,6 +599,16 @@ def set_video_filter(request, video_id):
     setattr(video, "status", 'FILTER')
 
     if filter_status:
+
+        if video.acc_machine and video.acc_status == 'NEW':
+            url = f'http://{video.acc_machine.pk}/api/v1/set_filter/{video.pk}/'
+            try:
+                answer = requests.get(url).json()
+            except Exception as ex:
+                setattr(video.acc_machine, 'is_active', False)
+                video.acc_machine.machine.save()
+                return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
         url = f'http://{video.machine.pk}/api/v1/set_filter/{video.pk}/'
         try:
             answer = requests.get(url).json()
