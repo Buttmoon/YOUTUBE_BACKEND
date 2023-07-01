@@ -542,6 +542,7 @@ def set_account_to_video(request):
                     "tags_array": video.tags_array,
                     "search_by_filter": video.search_by_filter
                 }
+                return Response({"result": False, "msg": send_data, "error": f'{_machine_acc}'})
                 try:
                     answer = requests.post(url, json=send_data).json()
                     setattr(_machine_acc, "in_use", _machine_acc.in_use+2)
