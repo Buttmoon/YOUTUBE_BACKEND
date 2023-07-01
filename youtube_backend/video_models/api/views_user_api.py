@@ -542,7 +542,7 @@ def set_account_to_video(request):
                     "tags_array": video.tags_array,
                     "search_by_filter": video.search_by_filter
                 }
-                return Response({"result": False, "msg": send_data, "error": f'{_machine_acc}'})
+
                 try:
                     answer = requests.post(url, json=send_data).json()
                     setattr(_machine_acc, "in_use", _machine_acc.in_use+2)
@@ -553,14 +553,13 @@ def set_account_to_video(request):
                     return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
 
                 if not answer.get('result'):
-                    models.VideoData.objects.get(pk=send_data['site_id']).delete()
                     setattr(_machine_acc, "in_use", answer.get('count'))
                     setattr(_machine_acc, "is_full", True)
                     _machine_acc.save()
                     return Response({"result": False, "msg": "Видео не было добавлено"})
 
             else:
-                return ({"result": False, "msg": "На машинах нет места под аккаунты"})
+                return Response({"result": False, "msg": "На машинах нет места под аккаунты", "check": video.acc_machine})
 
         setattr(video, 'is_acc', True)
         setattr(video, 'acc_status', 'NEW')
