@@ -559,7 +559,7 @@ def set_account_to_video(request):
                     return Response({"result": False, "msg": "Видео не было добавлено"})
 
             else:
-                return Response({"result": False, "msg": "На машинах нет места под аккаунты", "check": video.acc_machine})
+                return Response({"result": False, "msg": "На машинах нет места под аккаунты", "check": _machine_acc})
 
         setattr(video, 'is_acc', True)
         setattr(video, 'acc_status', 'NEW')
