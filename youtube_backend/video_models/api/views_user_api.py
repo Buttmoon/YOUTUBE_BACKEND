@@ -468,7 +468,7 @@ def get_all_machine(request):
         return Response(serializer.data, status=status.HTTP_200_OK)
     except Exception as ex:
         print(ex)
-    queryset = models.Machine.objects.filter(is_active=True, is_client_machine=False)
+    queryset = models.Machine.objects.filter(is_active=True, is_acc_machine=False, is_client_machine=False)
     serializer = serializers.MachineSerializer(queryset, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
