@@ -524,10 +524,10 @@ def set_account_to_video(request):
             return Response({"result": True}, status=status.HTTP_200_OK)
 
         if not video.acc_machine:
-            acc_machines = models.Machine.objects.filter(is_active=True, is_acc_machine=True)
+            acc_machines = models.Machine.objects.filter(is_active=True, is_acc_machine=True).order_by('in_use')
             _machine_acc = False
             for machine in acc_machines:
-                if machine.in_use < machine.max_threads - 2:
+                if machine.in_use <= machine.max_threads - 2:
                     _machine_acc = machine
                     break
             if _machine_acc:
