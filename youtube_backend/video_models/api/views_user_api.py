@@ -712,6 +712,7 @@ def transfer_or_restart_video(request, video_id):
                     setattr(video, 'machine', machine)
                     setattr(machine, 'in_use', check_place)
                     setattr(machine, "is_full", True if check_place >= machine.max_threads else False)
+                    setattr(video, 'status', 'IN_PROGRES')
                     machine.save()
                     video.save()
                     return Response({"result": True, "machine": machine.pk})
