@@ -12,6 +12,7 @@ from video_models import models
 import datetime
 from django.db.models import Q
 
+
 def update_video_data():
     machines = models.Machine.objects.filter(is_active=True)
     if machines:
@@ -672,6 +673,11 @@ def set_video_filter(request, video_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def transfer_or_restart_video(request, video_id):
+    try:
+        models.ClientUser.objects.get(user=request.user).machine_id
+    except Exception as ex:
+        print(ex)
+        return Response({"result": False, "mag": "Доступ не предоставлен"})
     try:
         video = models.VideoData.objects.get(pk=video_id)
     except Exception as ex:
