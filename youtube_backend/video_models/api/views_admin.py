@@ -91,7 +91,7 @@ def trigger_update_video_data(request):
                             ).first()
                             if check_error:
                                 curr_count = check_error.number_of_errors
-                                setattr(check_error, 'number_of_errors', curr_count + 1)
+                                setattr(check_error, 'number_of_errors', error['number_of_errors'])
                                 check_error.save()
 
                             else:
@@ -101,6 +101,7 @@ def trigger_update_video_data(request):
                                         video_id=error['video_site_id'],
                                         error_type=error['error_type'],
                                         error_text=error['error_text'],
+                                        number_of_errors=error['number_of_errors']
                                     )
                                     new_error.save()
                                 except:
@@ -109,6 +110,7 @@ def trigger_update_video_data(request):
                                         video_id=error['video_site_id'],
                                         error_text=error['error_text'],
                                         error_type='UNKNOWN_ERROR',
+                                        number_of_errors=error['number_of_errors']
                                     )
                                     new_error.save()
                         except:
@@ -121,7 +123,7 @@ def trigger_update_video_data(request):
                                 ).first()
                                 if check_error:
                                     curr_count = check_error.number_of_errors
-                                    setattr(check_error, 'number_of_errors', curr_count + 1)
+                                    setattr(check_error, 'number_of_errors', error['number_of_errors'])
                                     check_error.save()
                                 else:
                                     new_error = ErrorsFromBrowserAutomationStudio(
@@ -129,6 +131,7 @@ def trigger_update_video_data(request):
                                         video_id=error['video_site_id'],
                                         error_text=error['error_text'],
                                         error_type='UNKNOWN_ERROR',
+                                        number_of_errors=error['number_of_errors']
                                     )
                                     new_error.save()
                             except:
