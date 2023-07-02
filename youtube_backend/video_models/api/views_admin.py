@@ -9,7 +9,8 @@ from rest_framework.response import Response
 
 from video_models.api.serializers import VideoDataSerializer, ErrorsFromBrowserAutomationStudioSerializer, \
     VideoTitlesSerializer
-from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint, LogData
+from video_models.models import VideoData, InWork, Proxy, Machine, BASFingerprint, LogData, \
+    ErrorsFromBrowserAutomationStudio
 
 
 @extend_schema_view(
@@ -40,6 +41,8 @@ def send_fingerprints(request):
 @api_view(['GET'])
 def trigger_update_video_data(request):
     machines = Machine.objects.filter(is_active=True)
+    not_active = []
+    not_errors = []
     if machines:
         for machine in machines:
             data_log = None
@@ -56,6 +59,7 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 setattr(machine, 'is_active', False)
                 machine.save()
+                not_active.append(machine)
                 answer = {}
 
             if answer.get('data'):
@@ -73,7 +77,36 @@ def trigger_update_video_data(request):
                     setattr(data_log, 'last_log', datetime.datetime.now().time())
                     data_log.save()
 
-    return Response({"result": True}, status=status.HTTP_200_OK)
+            url = f'http://{machine.pk}/api/v1/get_errors/'
+            try:
+                error_answer = requests.get(url).json()
+                if error_answer.get('data'):
+                    for error in error_answer['data']:
+                        check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
+                            machine=machine,
+                            video_id=error['video_site_id'],
+                            error_type=error['error_type'],
+                            error_text=error['error_text'],
+                        )
+                        if check_error:
+                            check_error = check_error.first()
+                            check_error.update(
+                                number_of_errors=check_error.number_of_errors + error['number_of_errors']
+                            )
+                        else:
+                            ErrorsFromBrowserAutomationStudio.objects.create(
+                                machine=machine,
+                                video_id=error['video_site_id'],
+                                error_type=error['error_type'],
+                                error_text=error['error_text'],
+                                number_of_errors=error['number_of_errors']
+                            )
+            except Exception as ex:
+                setattr(machine, 'is_active', False)
+                machine.save()
+                not_errors.append(machine)
+
+    return Response({"result": True, "not_up_videos": not_active, "not_up_errors": not_errors }, status=status.HTTP_200_OK)
 
 
 @extend_schema_view(
