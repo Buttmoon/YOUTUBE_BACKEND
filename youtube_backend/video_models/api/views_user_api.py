@@ -22,7 +22,7 @@ def update_video_data():
                 data_log = models.LogData.objects.get(machine=machine)
                 time_check = data_log.last_log.hour + 3
                 current_time = datetime.datetime.now().hour
-                if time_check - current_time == 0:
+                if time_check - current_time == 0 or time_check - current_time == 1:
                     return True
             except Exception as ex:
                 print(ex)
@@ -35,32 +35,67 @@ def update_video_data():
                 setattr(machine, 'is_active', False)
                 machine.save()
 
-            # url = f'http://{machine.pk}/api/v1/get_errors/'
-            # try:
-            #     error_answer = requests.get(url).json()
-            #     if error_answer.get('data'):
-            #         for error in error_answer['data']:
-            #
-            #             try:
-            #                 check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
-            #                     machine=machine,
-            #                     video_id=error['video_site_id'],
-            #                     error_type=error['error_type'],
-            #                     error_text=error['error_text'],
-            #                 ).update(
-            #                     number_of_errors=check_error.number_of_errors + error['number_of_errors']
-            #                 )
-            #             except Exception as ex:
-            #                 models.ErrorsFromBrowserAutomationStudio.objects.create(
-            #                     machine=machine,
-            #                     video_id=error['video_site_id'],
-            #                     error_type=error['error_type'],
-            #                     error_text=error['error_text'],
-            #                     number_of_errors=error['number_of_errors']
-            #                 )
-            # except Exception as ex:
-            #     setattr(machine, 'is_active', False)
-            #     machine.save()
+            url = f'http://{machine.pk}/api/v1/get_errors/'
+            try:
+                error_answer = requests.get(url).json()
+                if error_answer.get('data'):
+                    for error in error_answer['data']:
+
+                        try:
+                            check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
+                                machine=machine,
+                                video_id=error['video_site_id'],
+                                error_type=error['error_type'],
+                                error_text=error['error_text'],
+                            ).first()
+                            if check_error:
+                                curr_count = check_error.number_of_errors
+                                setattr(check_error, 'number_of_errors', curr_count + 1)
+                                check_error.save()
+
+                            else:
+                                try:
+                                    new_error = models.ErrorsFromBrowserAutomationStudio(
+                                        machine=machine,
+                                        video_id=error['video_site_id'],
+                                        error_type=error['error_type'],
+                                        error_text=error['error_text'],
+                                    )
+                                    new_error.save()
+                                except:
+                                    new_error = models.ErrorsFromBrowserAutomationStudio(
+                                        machine=machine,
+                                        video_id=error['video_site_id'],
+                                        error_text=error['error_text'],
+                                        error_type='UNKNOWN_ERROR',
+                                    )
+                                    new_error.save()
+                        except:
+                            try:
+                                check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
+                                    machine=machine,
+                                    video_id=error['video_site_id'],
+                                    error_text=error['error_text'],
+                                    error_type='UNKNOWN_ERROR',
+                                ).first()
+                                if check_error:
+                                    curr_count = check_error.number_of_errors
+                                    setattr(check_error, 'number_of_errors', curr_count + 1)
+                                    check_error.save()
+                                else:
+                                    new_error = models.ErrorsFromBrowserAutomationStudio(
+                                        machine=machine,
+                                        video_id=error['video_site_id'],
+                                        error_text=error['error_text'],
+                                        error_type='UNKNOWN_ERROR',
+                                    )
+                                    new_error.save()
+                            except:
+                                pass
+
+            except Exception as ex:
+                setattr(machine, 'is_active', False)
+                machine.save()
 
             if answer.get('data'):
                 for video in answer['data']:
