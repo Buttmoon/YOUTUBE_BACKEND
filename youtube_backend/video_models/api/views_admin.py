@@ -59,7 +59,7 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 setattr(machine, 'is_active', False)
                 machine.save()
-                not_active.append(machine)
+                not_active.append(machine.pk)
                 answer = {}
 
             if answer.get('data'):
@@ -104,7 +104,7 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 setattr(machine, 'is_active', False)
                 machine.save()
-                not_errors.append(machine)
+                not_errors.append(machine.pk)
 
     return Response({"result": True, "not_up_videos": not_active, "not_up_errors": not_errors }, status=status.HTTP_200_OK)
 
