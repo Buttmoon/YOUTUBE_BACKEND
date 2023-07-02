@@ -10,7 +10,7 @@ import requests
 from video_models.api import serializers
 from video_models import models
 import datetime
-
+from django.db.models import Q
 
 def update_video_data():
     machines = models.Machine.objects.filter(is_active=True)
@@ -662,6 +662,109 @@ def set_video_filter(request, video_id):
 
     return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})
 
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def transfer_or_restart_video(request, video_id):
+    try:
+        video = models.VideoData.objects.get(pk=video_id)
+    except Exception as ex:
+        print(ex)
+        return Response({"result": False, "mag": "Видео не существует"})
+    if video.status in ['ON_STOP', 'END']:
+        machines = models.Machine.objects.filter(is_active=True, is_full=False, is_acc_machine=False,
+                                                 is_client_machine=False)
+        if not machines:
+            return Response({"result": False, "msg": "Нет свободного места."})
+
+        for machine in machines:
+            check_place = machine.in_use + video.threads
+            if machine.max_threads >= check_place:
+                url = f'http://{machine.pk}/api/v1/add_videos/'
+                send_data = {
+                    "video_title": video.video_title,
+                    "site_id": video.pk,
+                    "tag_for_search": video.tag_for_search,
+                    "count_threads": video.threads,
+                    "views": video.views,
+                    "tags_array": video.tags_array,
+                    "search_by_filter": video.search_by_filter
+                }
+                try:
+                    answer = requests.post(url, json=send_data).json()
+                except Exception as ex:
+                    setattr(machine, 'is_active', False)
+                    machine.save()
+                    return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+                if not answer.get('result'):
+                    setattr(machine, "in_use", answer.get('count'))
+                    setattr(machine, "is_full", True if answer.get('count') >= machine.max_threads else False)
+                    machine.save()
+                    return Response({"result": False, "msg": "Видео не было добавлено"})
+                else:
+                    setattr(video, 'machine', machine)
+                    setattr(machine, 'in_use', check_place)
+                    setattr(machine, "is_full", True if check_place >= machine.max_threads else False)
+                    machine.save()
+                    video.save()
+                    return Response({"result": True, "machine": machine.pk})
+
+    if video.status in ['NEW', 'IN_PROGRES']:
+        machines = models.Machine.objects.filter(~Q(pk=video.machine.pk), is_active=True, is_full=False,
+                                                 is_acc_machine=False,
+                                                 is_client_machine=False)
+        if not machines:
+            return Response({"result": False, "msg": "Нет свободного места."})
+
+        for machine in machines:
+            check_place = machine.in_use + video.threads
+            if machine.max_threads >= check_place:
+                url = f'http://{machine.pk}/api/v1/add_videos/'
+                send_data = {
+                    "video_title": video.video_title,
+                    "site_id": video.pk,
+                    "tag_for_search": video.tag_for_search,
+                    "count_threads": video.threads,
+                    "views": video.views,
+                    "tags_array": video.tags_array,
+                    "search_by_filter": video.search_by_filter
+                }
+                try:
+                    answer = requests.post(url, json=send_data).json()
+                except Exception as ex:
+                    setattr(machine, 'is_active', False)
+                    machine.save()
+                    return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+                if not answer.get('result'):
+                    setattr(machine, "in_use", answer.get('count'))
+                    setattr(machine, "is_full", True if answer.get('count') >= machine.max_threads else False)
+                    machine.save()
+                    return Response({"result": False, "msg": "Видео не было добавлено"})
+                else:
+
+                    setattr(machine, 'in_use', check_place)
+                    setattr(machine, "is_full", True if check_place >= machine.max_threads else False)
+
+                    url = f'http://{video.machine.pk}/api/v1/stop_video/'
+                    try:
+                        answer = requests.post(url, json={"id": video.pk}).json()
+                    except Exception as ex:
+                        setattr(video.machine, 'is_active', False)
+                        video.machine.save()
+                        return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
+
+                    if not answer.get('result'):
+                        return Response(
+                            {"result": False, "msg": "Видео не было остановлено или уже остановленно."},
+                            status=status.HTTP_200_OK)
+                    setattr(video, 'machine', machine)
+                    machine.save()
+                    video.save()
+                    return Response({"result": True, "machine": machine.pk})
+
+    return Response({"result": False, "msg": "Данное видео не возможно перенести/перезапустить."})
 
 # replace this to the admin view
 # class FileUploadView(views.APIView):
