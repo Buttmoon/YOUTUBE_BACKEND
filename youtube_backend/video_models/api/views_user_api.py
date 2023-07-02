@@ -303,7 +303,7 @@ def add_video(request):
             if not answer.get('result'):
                 models.VideoData.objects.get(pk=send_data['site_id']).delete()
                 setattr(new_video.machine, "in_use", answer.get('count'))
-                setattr(new_video.machine, "is_full", True)
+                setattr(new_video.machine, "is_full", True if answer.get('count') >= new_video.machine.max_threads else False)
                 new_video.machine.save()
                 return Response({"result": False, "msg": "Видео не было добавлено"})
             setattr(new_video, 'status', 'IN_PROGRES')
@@ -343,6 +343,8 @@ def add_video(request):
         if not answer.get('result'):
             models.VideoData.objects.get(pk=send_data['site_id']).delete()
             setattr(new_video.machine, "in_use", answer.get('count'))
+            setattr(new_video.machine, 'is_full',
+                    True if answer.get('count') >= new_video.machine.max_threads else False)
             setattr(new_video.machine, "is_full", True)
             new_video.machine.save()
             return Response({"result": False, "msg": "Видео не было добавлено"})
@@ -422,6 +424,7 @@ def stop_video(request):
     setattr(video, 'status', 'ON_STOP')
     video.save()
     setattr(video.machine, 'in_use', answer.get('count'))
+    setattr(video.machine, 'is_full', True if answer['count'] >= video.machine.max_threads else False)
     video.machine.save()
     return Response({"result": True}, status=status.HTTP_200_OK)
 
@@ -464,7 +467,8 @@ def update_video(request):
             video.acc_machine.save()
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
         if not answer.get("result"):
-            setattr(video.acc_machine, 'in_use', request.data['count'])
+            setattr(video.acc_machine, 'in_use', answer['count'])
+            setattr(video.acc_machine, 'is_full', True if answer['count'] >= video.acc_machine.max_threads else False)
             video.acc_machine.save()
             return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
 
@@ -476,11 +480,13 @@ def update_video(request):
         video.machine.save()
         return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
     if not answer.get("result"):
-        setattr(video.machine, 'in_use', request.data['count'])
+        setattr(video.machine, 'in_use', answer['count'])
+        setattr(video.machine, 'is_full', True if answer['count'] >= video.machine.max_threads else False)
         video.machine.save()
         return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
 
     setattr(video.machine, "in_use", answer.get('count'))
+    setattr(video.acc_machine, 'is_full', True if answer['count'] >= video.acc_machine.max_threads else False)
     video.machine.save()
 
     setattr(video, 'comment', request.data['comment'] if request.data.get('comment') else video.comment)
@@ -591,7 +597,7 @@ def set_account_to_video(request):
 
                 if not answer.get('result'):
                     setattr(_machine_acc, "in_use", answer.get('count'))
-                    setattr(_machine_acc, "is_full", True)
+                    setattr(_machine_acc, "is_full", True if answer.get('count') >= _machine_acc.max_threads else False)
                     _machine_acc.save()
                     return Response({"result": False, "msg": "Видео не было добавлено"})
 
