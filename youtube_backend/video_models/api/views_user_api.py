@@ -35,32 +35,32 @@ def update_video_data():
                 setattr(machine, 'is_active', False)
                 machine.save()
 
-            url = f'http://{machine.pk}/api/v1/get_errors/'
-            try:
-                error_answer = requests.get(url).json()
-                if error_answer.get('data'):
-                    for error in error_answer['data']:
-
-                        try:
-                            check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
-                                machine=machine,
-                                video_id=error['video_site_id'],
-                                error_type=error['error_type'],
-                                error_text=error['error_text'],
-                            ).update(
-                                number_of_errors=check_error.number_of_errors + error['number_of_errors']
-                            )
-                        except Exception as ex:
-                            models.ErrorsFromBrowserAutomationStudio.objects.create(
-                                machine=machine,
-                                video_id=error['video_site_id'],
-                                error_type=error['error_type'],
-                                error_text=error['error_text'],
-                                number_of_errors=error['number_of_errors']
-                            )
-            except Exception as ex:
-                setattr(machine, 'is_active', False)
-                machine.save()
+            # url = f'http://{machine.pk}/api/v1/get_errors/'
+            # try:
+            #     error_answer = requests.get(url).json()
+            #     if error_answer.get('data'):
+            #         for error in error_answer['data']:
+            #
+            #             try:
+            #                 check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
+            #                     machine=machine,
+            #                     video_id=error['video_site_id'],
+            #                     error_type=error['error_type'],
+            #                     error_text=error['error_text'],
+            #                 ).update(
+            #                     number_of_errors=check_error.number_of_errors + error['number_of_errors']
+            #                 )
+            #             except Exception as ex:
+            #                 models.ErrorsFromBrowserAutomationStudio.objects.create(
+            #                     machine=machine,
+            #                     video_id=error['video_site_id'],
+            #                     error_type=error['error_type'],
+            #                     error_text=error['error_text'],
+            #                     number_of_errors=error['number_of_errors']
+            #                 )
+            # except Exception as ex:
+            #     setattr(machine, 'is_active', False)
+            #     machine.save()
 
             if answer.get('data'):
                 for video in answer['data']:

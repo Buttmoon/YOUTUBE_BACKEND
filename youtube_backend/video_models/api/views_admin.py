@@ -77,32 +77,32 @@ def trigger_update_video_data(request):
                     setattr(data_log, 'last_log', datetime.datetime.now().time())
                     data_log.save()
 
-            url = f'http://{machine.pk}/api/v1/get_errors/'
-            try:
-                error_answer = requests.get(url).json()
-                if error_answer.get('data'):
-                    for error in error_answer['data']:
-
-                        try:
-                            check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
-                                machine=machine,
-                                video_id=error['video_site_id'],
-                                error_type=error['error_type'],
-                                error_text=error['error_text'],
-                            ).update(
-                                number_of_errors=check_error.number_of_errors + error['number_of_errors']
-                            )
-                        except Exception as ex:
-                            ErrorsFromBrowserAutomationStudio.objects.create(
-                                machine=machine,
-                                video_id=error['video_site_id'],
-                                error_type=error['error_type'],
-                                error_text=error['error_text'],
-                                number_of_errors=error['number_of_errors']
-                            )
-            except Exception as ex:
-                machine.save()
-                not_errors.append({"machine":machine.pk, "msg": f'{ex}'})
+            # url = f'http://{machine.pk}/api/v1/get_errors/'
+            # try:
+            #     error_answer = requests.get(url).json()
+            #     if error_answer.get('data'):
+            #         for error in error_answer['data']:
+            #
+            #             try:
+            #                 check_error = ErrorsFromBrowserAutomationStudio.objects.filter(
+            #                     machine=machine,
+            #                     video_id=error['video_site_id'],
+            #                     error_type=error['error_type'],
+            #                     error_text=error['error_text'],
+            #                 ).update(
+            #                     number_of_errors=check_error.number_of_errors + error['number_of_errors']
+            #                 )
+            #             except Exception as ex:
+            #                 ErrorsFromBrowserAutomationStudio.objects.create(
+            #                     machine=machine,
+            #                     video_id=error['video_site_id'],
+            #                     error_type=error['error_type'],
+            #                     error_text=error['error_text'],
+            #                     number_of_errors=error['number_of_errors']
+            #                 )
+            # except Exception as ex:
+            #     machine.save()
+            #     not_errors.append({"machine":machine.pk, "msg": f'{ex}'})
 
     return Response({"result": True, "not_up_videos": not_active, "not_up_errors": not_errors }, status=status.HTTP_200_OK)
 
