@@ -40,18 +40,17 @@ def update_video_data():
                 error_answer = requests.get(url).json()
                 if error_answer.get('data'):
                     for error in error_answer['data']:
-                        check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
-                            machine=machine,
-                            video_id=error['video_site_id'],
-                            error_type=error['error_type'],
-                            error_text=error['error_text'],
-                        )
-                        if check_error:
-                            check_error = check_error.first()
-                            check_error.update(
+
+                        try:
+                            check_error = models.ErrorsFromBrowserAutomationStudio.objects.filter(
+                                machine=machine,
+                                video_id=error['video_site_id'],
+                                error_type=error['error_type'],
+                                error_text=error['error_text'],
+                            ).update(
                                 number_of_errors=check_error.number_of_errors + error['number_of_errors']
                             )
-                        else:
+                        except Exception as ex:
                             models.ErrorsFromBrowserAutomationStudio.objects.create(
                                 machine=machine,
                                 video_id=error['video_site_id'],
