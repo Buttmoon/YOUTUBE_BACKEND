@@ -56,7 +56,7 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 setattr(machine, 'is_active', False)
                 machine.save()
-                answer = None
+                answer = {}
 
             if answer.get('data'):
                 for video in answer['data']:
