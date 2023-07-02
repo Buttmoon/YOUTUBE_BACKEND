@@ -102,9 +102,8 @@ def trigger_update_video_data(request):
                                 number_of_errors=error['number_of_errors']
                             )
             except Exception as ex:
-                setattr(machine, 'is_active', False)
                 machine.save()
-                not_errors.append(machine.pk)
+                not_errors.append({"machine":machine.pk, "msg": f'{ex}'})
 
     return Response({"result": True, "not_up_videos": not_active, "not_up_errors": not_errors }, status=status.HTTP_200_OK)
 
