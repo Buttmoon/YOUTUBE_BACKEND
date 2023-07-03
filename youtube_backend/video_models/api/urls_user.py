@@ -17,5 +17,8 @@ urlpatterns = [
     path('set_video_filter/<video_id>/', views_user_api.set_video_filter),
     path('transfer_or_restart_video/<video_id>/', views_user_api.transfer_or_restart_video),
 
+    path('stop_video_filter/<video_id>/', views_user_api.stop_video_filter),
+    path('trigger_error_notification/', views_user_api.trigger_error_notification),
+
     # path('upload_file/', views_user_api.FileUploadView.as_view()),
 ]

@@ -237,3 +237,7 @@ CACHES = {
         'LOCATION': 'my_cache_table',
     }
 }
+
+# CHAT_SETTINGS
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")

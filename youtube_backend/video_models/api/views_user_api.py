@@ -1,6 +1,9 @@
+from asgiref.sync import async_to_sync
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_view, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -11,6 +14,43 @@ from video_models.api import serializers
 from video_models import models
 import datetime
 from django.db.models import Q
+from aiogram import Bot, Dispatcher
+
+bot = Bot(token=settings.BOT_TOKEN)
+dp = Dispatcher(bot)
+chat_id = settings.CHAT_ID
+
+
+@async_to_sync
+async def send_notification(data, notification_type=None):
+
+    if notification_type == "ERROR":
+        data = f'Видео: {data["youtube_id"]}\n Тэг: {data["video_tag"]}\n Сервер: {data["server"]}, Завершилось с ошибкой: {data["error_msg"]}'
+    await bot.send_message(chat_id, data)
+
+
+def check_is_payday():
+    machines = models.Machine.objects.filter(is_triggered=False)
+    bas_fingerprints = models.BASFingerprint.objects.filter(is_triggered=False)
+    pay_machines = ""
+    pay_fingerprint = ""
+    today = timezone.datetime.now()
+    check_value = datetime.timedelta(days=2)
+    for machine in machines:
+        if check_value > machine.pay_date - today:
+            pay_machines += f'Сервер: {machine.pk}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
+            setattr(machine, "is_triggered", True)
+            machine.save()
+
+    for fingerprint in bas_fingerprints:
+        if check_value > fingerprint.pay_date - today:
+            pay_fingerprint += f'Фингер: {fingerprint.value}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
+            setattr(fingerprint, "is_triggered", True)
+            fingerprint.save()
+
+    if pay_machines or pay_fingerprint:
+        data = f'Сервера:\n'+pay_machines + '\n\n\n' + f'Фингеры:\n'+pay_fingerprint
+        send_notification(data)
 
 
 def update_video_data():
@@ -133,6 +173,7 @@ def filter_pagination_video(limit: int, offset: int, data=None):
         "num_pages": paginator.num_pages,
         "data": serializers.GetRequestVideoDataSerializer(qs, many=True).data
     }
+    check_is_payday()
     return body
 
 
@@ -148,7 +189,7 @@ def filter_via_search_value(limit: int, offset: int, search_value: str, data=Non
         "record_count": paginator.count,
         "data": serializers.GetRequestVideoDataSerializer(qs, many=True).data
     }
-
+    check_is_payday()
     return body
 
 
@@ -185,7 +226,7 @@ def list_archive_video(request):
         response = filter_pagination_video(limit, offset, data)
     else:
         response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
-
+    check_is_payday()
     return Response(response, status=status.HTTP_200_OK)
 
 
@@ -221,7 +262,7 @@ def list_active_video(request):
         response = filter_pagination_video(limit, offset, data)
     else:
         response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
-
+    check_is_payday()
     return Response(response, status=status.HTTP_200_OK)
 
 
@@ -260,7 +301,7 @@ def list_filter_video(request):
         response = filter_pagination_video(limit, offset, data)
     else:
         response = filter_via_search_value(limit, offset, request.data.get('search_value'), data)
-
+    check_is_payday()
     return Response(response, status=status.HTTP_200_OK)
 
 
@@ -357,7 +398,7 @@ def add_video(request):
         setattr(new_video, 'status', 'IN_PROGRES')
         new_video.save()
         return Response({"result": True}, status=status.HTTP_200_OK)
-
+    check_is_payday()
     return Response({"result": False, "msg": "Не достаточно свобного места"})
 
 
@@ -382,6 +423,7 @@ def get_all_video(request):
 
     queryset = models.VideoData.objects.filter(video_on_client_machine=False).order_by('-id')
     serializer = serializers.GetRequestVideoDataSerializer(queryset, many=True)
+    check_is_payday()
     return Response({"result": serializer.data}, status=status.HTTP_200_OK)
 # НАДО УБРАТЬ К ХУЯМ ЭТО
 
@@ -431,6 +473,7 @@ def stop_video(request):
     setattr(video.machine, 'in_use', answer.get('count'))
     setattr(video.machine, 'is_full', True if answer['count'] >= video.machine.max_threads else False)
     video.machine.save()
+    check_is_payday()
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -496,6 +539,7 @@ def update_video(request):
     setattr(video, 'comment', request.data['comment'] if request.data.get('comment') else video.comment)
     setattr(video, 'updated_by', user)
     video.save()
+    check_is_payday()
     return Response({"result": True}, status=status.HTTP_200_OK)
 
 
@@ -517,6 +561,7 @@ def get_all_machine(request):
         print(ex)
     queryset = models.Machine.objects.filter(is_active=True, is_acc_machine=False, is_client_machine=False)
     serializer = serializers.MachineSerializer(queryset, many=True)
+    check_is_payday()
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -534,6 +579,7 @@ def get_user_data(request):
     queryset = models.UserProfile.objects.get(user=int(user.pk))
     serializer = serializers.UserSerializer(queryset, many=False)
     serializer = serializers.UserSerializerResponse({"result": True, "data": serializer.data}, many=False)
+    check_is_payday()
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -614,9 +660,28 @@ def set_account_to_video(request):
     except Exception as ex:
         return Response({"result": False, "msg": "Видео не существует", "error": f'{ex}'},
                         status=status.HTTP_400_BAD_REQUEST)
-
+    check_is_payday()
     return Response({"result": True}, status=status.HTTP_200_OK)
 # Придумать реалзацию
+
+
+@api_view(['GET'])
+def stop_video_filter(request, video_id):
+    try:
+        video = models.VideoData.objects.get(pk=video_id)
+    except Exception as ex:
+        print(ex)
+        return Response({"result": False})
+    setattr(video, 'search_by_filter', False)
+    try:
+        filter_obj = models.FilterData.objects.get(video=video)
+        setattr(filter_obj, 'is_active', False)
+        filter_obj.save()
+    except Exception as ex:
+        print(ex)
+    video.save()
+    check_is_payday()
+    return Response({"result": True})
 
 
 @api_view(["GET"])
@@ -669,7 +734,7 @@ def set_video_filter(request, video_id):
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
         setattr(video, "acc_status", 'FILTER')
     video.save()
-
+    check_is_payday()
     return Response({"result": True, "data": {"video_id": video_id, "filter_status": filter_status}})
 
 
@@ -778,9 +843,16 @@ def transfer_or_restart_video(request, video_id):
                     setattr(video, 'machine', machine)
                     machine.save()
                     video.save()
+                    check_is_payday()
                     return Response({"result": True, "machine": machine.pk})
 
     return Response({"result": False, "msg": "Данное видео не возможно перенести/перезапустить."})
+
+
+@api_view(['POST'])
+def trigger_error_notification(request):
+    send_notification(request.data, 'ERROR')
+    return Response({"result": True})
 
 # replace this to the admin view
 # class FileUploadView(views.APIView):

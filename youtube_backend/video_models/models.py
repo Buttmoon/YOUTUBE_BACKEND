@@ -97,6 +97,14 @@ class Machine(models.Model):
         null=True,
         blank=True
     )
+    owner = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    is_triggered = models.BooleanField(
+        default=False
+    )
     acc_on_machine = models.IntegerField(
         default=0
     )
@@ -410,6 +418,14 @@ class BASFingerprint(models.Model):
     value = models.TextField()
     created_at = models.DateField(
         default=datetime.datetime.now
+    )
+    owner = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    is_triggered = models.BooleanField(
+        default=False
     )
 
 
