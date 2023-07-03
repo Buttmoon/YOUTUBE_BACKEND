@@ -407,9 +407,9 @@ def stop_video(request):
             video.acc_machine.save()
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}', "data": {"id": video.pk, "url": url}})
 
-        if not answer.get('result'):
-            return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."},
-                            status=status.HTTP_200_OK)
+        # if not answer.get('result'):
+        #     return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."},
+        #                     status=status.HTTP_200_OK)
 
     url = f'http://{video.machine.pk}/api/v1/stop_video/'
     try:
