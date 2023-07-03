@@ -405,7 +405,7 @@ def stop_video(request):
         except Exception as ex:
             setattr(video.acc_machine, 'is_active', False)
             video.acc_machine.save()
-            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}', "data": {"id": video.pk}})
+            return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}', "data": {"id": video.pk, "url": url}})
 
         if not answer.get('result'):
             return Response({"result": False, "msg": "Видео не было остановлено или уже остановленно."},
