@@ -103,8 +103,8 @@ def update_video_data():
 
             if answer.get('data'):
                 models.Machine.objects.filter(pk=machine.pk).update(
-                    in_use=answer.data['count'],
-                    is_full=True if answer.data['count'] >= machine.max_threads else False
+                    in_use=answer['count'],
+                    is_full=True if answer['count'] >= machine.max_threads else False
                 )
                 for video in answer['data']:
                     models.VideoData.objects.filter(
