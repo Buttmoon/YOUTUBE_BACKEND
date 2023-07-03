@@ -487,7 +487,6 @@ def update_video(request):
         return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
 
     setattr(video.machine, "in_use", answer.get('count'))
-    setattr(video.acc_machine, 'is_full', True if answer['count'] >= video.acc_machine.max_threads else False)
     video.machine.save()
 
     setattr(video, 'comment', request.data['comment'] if request.data.get('comment') else video.comment)
