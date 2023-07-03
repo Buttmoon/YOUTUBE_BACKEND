@@ -34,19 +34,9 @@ def check_is_payday():
     bas_fingerprints = models.BASFingerprint.objects.filter(is_triggered=False)
     pay_machines = ""
     pay_fingerprint = ""
-    today = timezone.datetime.now()
+    today = timezone.now()
     check_value = datetime.timedelta(days=2)
-    print("----")
-    print("----")
-    print("----")
-    print("----")
-    print("today:" ,today)
-    print("----")
-    print("----")
-    print("----")
-    print("----")
-    print("----")
-
+    print("today", today)
     if machines:
         for machine in machines:
             print("machine.pay_date", machine.pay_date)
