@@ -56,7 +56,7 @@ class Machine(models.Model):
     is_active = models.BooleanField(
         default=True
     )
-    pay_date = models.DateField(
+    pay_date = models.DateTimeField(
         default=timezone.now()
     )
     created_at = models.DateTimeField(
@@ -74,10 +74,6 @@ class Machine(models.Model):
     )
     in_use = models.IntegerField(
         default=0
-    )
-    pay_date = models.DateField(
-        null=True,
-        blank=True
     )
     machine_license = models.UUIDField(
         default=uuid.uuid4
@@ -405,7 +401,7 @@ class VideoToMachine(models.Model):
 
 
 class BASFingerprint(models.Model):
-    pay_date = models.DateField()
+    pay_date = models.DateTimeField()
     is_active = models.BooleanField(
         default=True
     )
@@ -416,7 +412,7 @@ class BASFingerprint(models.Model):
         on_delete=models.CASCADE
     )
     value = models.TextField()
-    created_at = models.DateField(
+    created_at = models.DateTimeField(
         default=datetime.datetime.now
     )
     owner = models.CharField(
