@@ -63,6 +63,10 @@ def trigger_update_video_data(request):
                 answer = {}
 
             if answer.get('data'):
+                Machine.objects.filter(pk=machine.pk).update(
+                    in_use=answer.data['count'],
+                    is_full=True if answer.data['count'] >= machine.max_threads else False
+                )
                 for video in answer['data']:
                     VideoData.objects.filter(
                         pk=video['id']
