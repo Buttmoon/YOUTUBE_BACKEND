@@ -36,9 +36,23 @@ def check_is_payday():
     pay_fingerprint = ""
     today = timezone.datetime.now()
     check_value = datetime.timedelta(days=2)
+    print("----")
+    print("----")
+    print("----")
+    print("----")
+    print("today:" ,today)
+    print("----")
+    print("----")
+    print("----")
+    print("----")
+    print("----")
+
     if machines:
         for machine in machines:
+            print("machine.pay_date", machine.pay_date)
             if check_value > machine.pay_date - today:
+                print("dif",  machine.pay_date - today)
+
                 pay_machines += f'Сервер: {machine.pk}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
                 setattr(machine, "is_triggered", True)
                 machine.save()
