@@ -36,17 +36,18 @@ def check_is_payday():
     pay_fingerprint = ""
     today = timezone.datetime.today()
     check_value = datetime.timedelta(days=2)
-    for machine in machines:
-        if check_value > machine.pay_date - today:
-            pay_machines += f'Сервер: {machine.pk}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
-            setattr(machine, "is_triggered", True)
-            machine.save()
-
-    for fingerprint in bas_fingerprints:
-        if check_value > fingerprint.pay_date - today:
-            pay_fingerprint += f'Фингер: {fingerprint.value}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
-            setattr(fingerprint, "is_triggered", True)
-            fingerprint.save()
+    if machines:
+        for machine in machines:
+            if check_value > machine.pay_date - today:
+                pay_machines += f'Сервер: {machine.pk}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
+                setattr(machine, "is_triggered", True)
+                machine.save()
+    if bas_fingerprints:
+        for fingerprint in bas_fingerprints:
+            if check_value > fingerprint.pay_date - today:
+                pay_fingerprint += f'Фингер: {fingerprint.value}\n Сообщение: Ожидает оплаты\n Владелец: {machine.owner}\n\n'
+                setattr(fingerprint, "is_triggered", True)
+                fingerprint.save()
 
     if pay_machines or pay_fingerprint:
         data = f'Сервера:\n'+pay_machines + '\n\n\n' + f'Фингеры:\n'+pay_fingerprint
