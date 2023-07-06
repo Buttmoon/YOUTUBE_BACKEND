@@ -511,7 +511,7 @@ def update_video(request):
         try:
             data = request.data
             data['threads'] = 2
-            answer = requests.post(url, json=request.data).json()
+            answer = requests.post(url, json=data).json()
         except Exception as ex:
             setattr(video.acc_machine, 'is_active', False)
             video.acc_machine.save()
@@ -619,7 +619,8 @@ def set_account_to_video(request):
             return Response({"result": True}, status=status.HTTP_200_OK)
 
         if not video.acc_machine:
-            acc_machines = models.Machine.objects.filter(is_active=True, is_acc_machine=True).order_by('in_use')
+            acc_machines = models.Machine.objects.filter(is_active=True, is_acc_machine=True,
+                                                         is_full=False).order_by('in_use')
             _machine_acc = False
             for machine in acc_machines:
                 if machine.in_use <= machine.max_threads - 2:
@@ -678,6 +679,7 @@ def stop_video_filter(request, video_id):
     try:
         filter_obj = models.FilterData.objects.get(video=video)
         setattr(filter_obj, 'is_active', False)
+        setattr(video, 'status', 'IN_PROGRES')
         filter_obj.save()
     except Exception as ex:
         print(ex)
