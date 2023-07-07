@@ -524,6 +524,8 @@ def update_video(request):
 
     url = f'http://{video.machine.pk}/api/v1/update_records/'
     try:
+        data = request.data
+        data['threads'] = request.data['threads']
         answer = requests.post(url, json=request.data).json()
     except Exception as ex:
         setattr(video.machine, 'is_active', False)
