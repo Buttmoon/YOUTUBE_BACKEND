@@ -147,47 +147,23 @@ def trigger_update_video_data(request):
     return Response({"result": True, "not_up_videos": not_active, "not_up_errors": not_errors }, status=status.HTTP_200_OK)
 
 
-@extend_schema_view(
-    post=extend_schema(
-        description='Админская конфигурация',
-    ),
-)
-@api_view(['GET'])
-def re_setup_machine(request):
-    VideoData.objects.filter(status='IN_PROGRES').update(status='NEW')
-    VideoData.objects.filter(status='UPDATED').update(status='NEW')
-    VideoData.objects.filter(acc_status='IN_PROGRES').update(acc_status='NEW')
-    VideoData.objects.filter(acc_status='UPDATED').update(acc_status='NEW')
-    Machine.objects.filter(command_status='WORK').update(command_status='SERVICE')
-
-    return Response({"result": True}, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
-    post=extend_schema(
-        description='Админская конфигурация',
-    ),
-)
-@api_view(['GET'])
-def re_setup_curr_machine(request, machine_id):
-    VideoData.objects.filter(machine_id=machine_id, status='IN_PROGRES').update(status='NEW')
-    VideoData.objects.filter(machine_id=machine_id, status='UPDATED').update(status='NEW')
-    VideoData.objects.filter(acc_machine_id=machine_id, acc_status='IN_PROGRES').update(acc_status='NEW')
-    VideoData.objects.filter(acc_machine_id=machine_id, acc_status='UPDATED').update(acc_status='NEW')
-    Machine.objects.filter(pk=machine_id, command_status='WORK', is_acc_machine=False).update(command_status='SERVICE')
-
-    return Response({"result": True}, status=status.HTTP_200_OK)
-
-
-@api_view(['GET'])
-def send_trigger_to_server(request):
-    Machine.objects.filter(is_active=True).update(
-        command_status='TRIGGER'
-    )
-    return Response({"result": True}, status=status.HTTP_200_OK)
-
-
 @api_view(['GET'])
 def clean_videos(request):
     VideoData.objects.filter(status__in=['ON_STOP', 'END']).delete()
     return Response({"result": True}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def get_data_by_server(request, machine_id):
+    machine = Machine.objects.get(pk=machine_id)
+    count_threads = 0
+    if machine.is_acc_machine:
+        qs = VideoData.objects.filter(is_active=True, acc_machine=machine_id)
+        for video in qs:
+            count_threads += 2
+    else:
+        qs = VideoData.objects.filter(is_active=True, machine_id=machine_id)
+        for video in qs:
+            count_threads += video.threads
+
+    return Response({"count_threads": count_threads})
