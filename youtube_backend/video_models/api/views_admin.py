@@ -1,4 +1,5 @@
 import datetime
+import time
 
 import requests
 from django.db.models import Q
@@ -53,6 +54,7 @@ def trigger_update_video_data(request):
             except Exception as ex:
                 print(ex)
 
+            time.sleep(0.200)
             url = f'http://{machine.pk}/api/v1/get_videos/'
             try:
                 answer = requests.get(url).json()
@@ -81,6 +83,7 @@ def trigger_update_video_data(request):
                     setattr(data_log, 'last_log', datetime.datetime.now().time())
                     data_log.save()
 
+            time.sleep(0.200)
             url = f'http://{machine.pk}/api/v1/get_errors/'
             try:
                 error_answer = requests.get(url).json()
