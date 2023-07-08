@@ -170,3 +170,26 @@ def get_data_by_server(request, machine_id):
             count_threads += video.threads
 
     return Response({"count_threads": count_threads})
+
+
+@api_view(['GET'])
+def re_setup_acc_machine(request, machine_id):
+    machine = Machine.objects.get(pk=machine_id)
+    qs = VideoData.objects.filter(acc_status='NEW', status__in=('IN_PROGRES', 'FILTER'), acc_machine=machine_id)
+    videos = []
+    url = f'http://{machine_id}/api/v1/add_videos/'
+
+    for video in qs:
+        send_data = {
+            "video_title": video.video_title,
+            "site_id": video.pk,
+            "tag_for_search": video.tag_for_search,
+            "count_threads": 2,
+            "views": video.views,
+            "tags_array": video.tags_array,
+            "search_by_filter": video.search_by_filter
+        }
+
+    answer = requests.post(url, videos).json()
+
+    return Response({"result": answer})
