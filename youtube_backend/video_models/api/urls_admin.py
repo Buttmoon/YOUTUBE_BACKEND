@@ -6,5 +6,6 @@ urlpatterns = [
     path("clean_videos/", views_admin.clean_videos),
     path("trigger_update_video_data/", views_admin.trigger_update_video_data),
     path("send_fingerprints/", views_admin.send_fingerprints),
-
+    path("send_fingerprints/", views_admin.send_fingerprints),
+    path("get_data_by_server/", views_admin.get_data_by_server)
 ]
