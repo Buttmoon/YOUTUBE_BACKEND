@@ -177,7 +177,7 @@ def re_setup_acc_machine(request, machine_id):
     machine = Machine.objects.get(pk=machine_id)
     qs = VideoData.objects.filter(acc_status='NEW', status__in=('IN_PROGRES', 'FILTER'), acc_machine=machine_id)
     videos = []
-    url = f'http://{machine_id}/api/v1/add_videos/'
+    url = f'http://{machine_id}/api/v1/re_set_up/'
 
     for video in qs:
         send_data = {
