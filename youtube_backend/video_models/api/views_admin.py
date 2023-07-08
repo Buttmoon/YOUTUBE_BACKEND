@@ -192,4 +192,4 @@ def re_setup_acc_machine(request, machine_id):
 
     answer = requests.post(url, videos).json()
 
-    return Response({"result": answer})
+    return Response({"result": answer, "videos": videos, "qs": qs.count()})
