@@ -175,12 +175,12 @@ def get_data_by_server(request, machine_id):
 @api_view(['GET'])
 def re_setup_acc_machine(request, machine_id):
     machine = Machine.objects.get(pk=machine_id)
-    qs = VideoData.objects.filter(acc_status='NEW', status__in=('IN_PROGRES', 'FILTER'), acc_machine=machine_id)
+    qs = VideoData.objects.filter(acc_status='NEW', status__in=('IN_PROGRES', 'FILTER'), acc_machine=machine)
     videos = []
     url = f'http://{machine_id}/api/v1/re_set_up/'
 
     for video in qs:
-        send_data = {
+        videos.append({
             "video_title": video.video_title,
             "site_id": video.pk,
             "tag_for_search": video.tag_for_search,
@@ -188,7 +188,7 @@ def re_setup_acc_machine(request, machine_id):
             "views": video.views,
             "tags_array": video.tags_array,
             "search_by_filter": video.search_by_filter
-        }
+        })
 
     answer = requests.post(url, videos).json()
 
