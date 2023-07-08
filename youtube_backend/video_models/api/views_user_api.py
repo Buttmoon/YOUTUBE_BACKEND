@@ -450,7 +450,7 @@ def stop_video(request):
 
     if video.acc_machine and video.acc_status == "NEW":
         print("__here__")
-        time.sleep(500)
+        time.sleep(0.500)
         print("__here__")
 
         url = f'http://{video.acc_machine.pk}/api/v1/stop_video/'
@@ -514,7 +514,7 @@ def update_video(request):
 
     if video.acc_machine and video.acc_status == "NEW":
         print("__here__")
-        time.sleep(500)
+        time.sleep(0.500)
         print("__here__")
         url = f'http://{video.acc_machine.pk}/api/v1/update_records/'
         try:
@@ -608,7 +608,7 @@ def get_user_data(request):
 def set_account_to_video(request):
     video_pk = request.data['id']
     print("__here__")
-    time.sleep(500)
+    time.sleep(0.500)
     print("__here__")
     try:
         video = models.VideoData.objects.get(pk=video_pk)
@@ -736,7 +736,7 @@ def set_video_filter(request, video_id):
 
         if video.acc_machine and video.acc_status == 'NEW':
             print("__here__")
-            time.sleep(500)
+            time.sleep(0.500)
             print("__here__")
             url = f'http://{video.acc_machine.pk}/api/v1/set_filter/{video.pk}/'
             try:
@@ -823,7 +823,7 @@ def transfer_or_restart_video(request, video_id):
             check_place = machine.in_use + video.threads
             if machine.max_threads >= check_place:
                 print("__here__")
-                time.sleep(500)
+                time.sleep(0.500)
                 print("__here__")
                 url = f'http://{machine.pk}/api/v1/add_videos/'
                 send_data = {
