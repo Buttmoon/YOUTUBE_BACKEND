@@ -449,7 +449,10 @@ def stop_video(request):
                         status=status.HTTP_400_BAD_REQUEST)
 
     if video.acc_machine and video.acc_status == "NEW":
-        time.sleep(2000)
+        print("__here__")
+        time.sleep(500)
+        print("__here__")
+
         url = f'http://{video.acc_machine.pk}/api/v1/stop_video/'
         try:
             answer = requests.post(url, json={"id": video.pk}).json()
@@ -510,7 +513,9 @@ def update_video(request):
             return Response({"result": False, "mag": "Слишком много установленно потоков"}, status=status.HTTP_200_OK)
 
     if video.acc_machine and video.acc_status == "NEW":
-        time.sleep(2000)
+        print("__here__")
+        time.sleep(500)
+        print("__here__")
         url = f'http://{video.acc_machine.pk}/api/v1/update_records/'
         try:
             data = request.data
@@ -602,7 +607,9 @@ def get_user_data(request):
 @api_view(['POST'])
 def set_account_to_video(request):
     video_pk = request.data['id']
-    time.sleep(2000)
+    print("__here__")
+    time.sleep(500)
+    print("__here__")
     try:
         video = models.VideoData.objects.get(pk=video_pk)
 
@@ -698,7 +705,6 @@ def stop_video_filter(request, video_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def set_video_filter(request, video_id):
-    time.sleep(2000)
     try:
         video = models.VideoData.objects.get(pk=video_id)
     except Exception as ex:
@@ -729,7 +735,9 @@ def set_video_filter(request, video_id):
     if filter_status:
 
         if video.acc_machine and video.acc_status == 'NEW':
-            time.sleep(2000)
+            print("__here__")
+            time.sleep(500)
+            print("__here__")
             url = f'http://{video.acc_machine.pk}/api/v1/set_filter/{video.pk}/'
             try:
                 answer = requests.get(url).json()
@@ -814,6 +822,9 @@ def transfer_or_restart_video(request, video_id):
         for machine in machines:
             check_place = machine.in_use + video.threads
             if machine.max_threads >= check_place:
+                print("__here__")
+                time.sleep(500)
+                print("__here__")
                 url = f'http://{machine.pk}/api/v1/add_videos/'
                 send_data = {
                     "video_title": video.video_title,
