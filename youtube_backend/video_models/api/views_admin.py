@@ -158,11 +158,11 @@ def get_data_by_server(request, machine_id):
     machine = Machine.objects.get(pk=machine_id)
     count_threads = 0
     if machine.is_acc_machine:
-        qs = VideoData.objects.filter(status_in=('IN_PROGRES', 'FILTER'), acc_machine=machine_id)
+        qs = VideoData.objects.filter(acc_status='NEW', acc_machine=machine_id)
         for video in qs:
             count_threads += 2
     else:
-        qs = VideoData.objects.filter(acc_status='NEW', machine_id=machine_id)
+        qs = VideoData.objects.filter(status_in=('IN_PROGRES', 'FILTER'), machine_id=machine_id)
         for video in qs:
             count_threads += video.threads
 
