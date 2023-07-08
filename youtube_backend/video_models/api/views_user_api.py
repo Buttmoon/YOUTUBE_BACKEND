@@ -1,3 +1,5 @@
+import time
+
 from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -693,6 +695,7 @@ def stop_video_filter(request, video_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def set_video_filter(request, video_id):
+    time.sleep(2000)
     try:
         video = models.VideoData.objects.get(pk=video_id)
     except Exception as ex:
@@ -735,7 +738,7 @@ def set_video_filter(request, video_id):
         try:
             answer = requests.get(url).json()
         except Exception as ex:
-            setattr(video.machine,'is_active', False)
+            setattr(video.machine, 'is_active', False)
             video.machine.save()
             return Response({"result": False, "msg": "Нет связи с сервером", "error": f'{ex}'})
         setattr(video, "acc_status", 'FILTER')
