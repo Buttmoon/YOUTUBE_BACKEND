@@ -162,7 +162,7 @@ def get_data_by_server(request, machine_id):
         for video in qs:
             count_threads += 2
     else:
-        qs = VideoData.objects.filter(status_in=('IN_PROGRES', 'FILTER'), machine_id=machine_id)
+        qs = VideoData.objects.filter(status__in=('IN_PROGRES', 'FILTER'), machine_id=machine_id)
         for video in qs:
             count_threads += video.threads
 
