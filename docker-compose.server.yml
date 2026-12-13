@@ -11,7 +11,7 @@ services:
       POSTGRES_DB: "youtube_db"
       POSTGRES_PASSWORD: "Xz54%y9J5zkNcnE@XPy5ly"
       POSTGRES_PORT: 5432
-      PRIVATE_KEY: "xX988lOggl0I1ifG"
+      PRIVATE_KEY: "${PRIVATE_KEY:?Provide PRIVATE_KEY at deployment}"
       PG_DATA: /var/lib/postgres/data
     volumes:
       - "./postgres_data:/var/lib/postgresql/data"
